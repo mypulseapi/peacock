@@ -10,7 +10,6 @@ import { prepareLocale, setRenderLocale } from "@/i18n/render-locale";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { NavigationProgress } from "@/components/NavigationProgress";
 import { PulseAnalytics } from "@/components/PulseAnalytics";
 import { IntentPanel } from "@/components/IntentPanel";
@@ -18,6 +17,7 @@ import { IconSprite } from "@/components/designed/icon-sprite";
 import {
   DesignedFooter,
   DesignedHeader,
+  DesignedSidebar,
   DesignedSkipLink,
 } from "@/components/designed/shell";
 import { DesignedMotion } from "@/components/designed/motion";
@@ -223,14 +223,19 @@ export default async function LocaleLayout({
               <NavigationProgress />
             </Suspense>
             <DesignedSkipLink />
-            <DesignedHeader />
-            <main id="main">{children}</main>
-            {/* B4: ordered by what this visit has not answered. Renders nothing when nothing is. */}
-            <Suspense fallback={null}></Suspense>
-            <DesignedFooter />
-            {/* Ask Pulse, on every page and in both languages. This replaces the designer's
-                static chat shell from chat.html, which had the panel but nothing behind it. */}
-            <AssistantPanel lang={locale === "vi" ? "vi" : "en"} />
+            {/* From `xl`, a chat-style layout: the sidebar holds the navigation, the column the page. */}
+            <div className="xl:flex">
+              <DesignedSidebar />
+              <div className="min-w-0 flex-1">
+                <DesignedHeader />
+                <main id="main">{children}</main>
+                {/* B4: ordered by what this visit has not answered. Renders nothing when nothing is. */}
+                <Suspense fallback={null}></Suspense>
+                <DesignedFooter />
+              </div>
+            </div>
+            {/* Ask Pulse is switched off for now (the dev, 25 Nov 2026): put <AssistantPanel /> back here to
+                bring it back; components/assistant/ is unchanged. */}
             {/* The motion the designer's markup declares through data attributes. Without it every
                 `.reveal` stays at opacity 0, which is 363 elements across the converted pages. */}
             <DesignedMotion />

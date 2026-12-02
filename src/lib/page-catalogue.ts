@@ -316,6 +316,14 @@ export const PAGE_CATALOGUE: readonly PageItem[] = [
     depth: "transactional",
     decides: ["how-do-i-start"],
   },
+  // A developer's page for one DNS request a merchant sent from the homepage test (2026-12-02), noindex.
+  {
+    route: "/verify-domain",
+    audience: "developer",
+    area: "none",
+    depth: "transactional",
+    decides: ["is-it-safe"],
+  },
   // The investor walkthrough of the whole journey on a sample store (2026-11-06), noindex.
   {
     route: "/mvp",

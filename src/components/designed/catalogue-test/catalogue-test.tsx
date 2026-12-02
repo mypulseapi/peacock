@@ -8,18 +8,20 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArrowRight, Clock, Globe, Tag } from "lucide-react";
-import { Turnstile } from "@/components/Turnstile";
-import { HeroAurora } from "@/components/designed/hero-aurora";
+import { ArrowUp, Clock, Globe, Tag } from "lucide-react";
 import { AddressBar } from "./address-bar";
 import { Result } from "./result";
 import { BlockedGuide } from "./blocked-guide";
 import { RunPipeline } from "./run-pipeline";
+import { SignInCard } from "./sign-in-card";
+import { Spinner } from "./verify-parts";
+import { fill } from "./labels";
+import { APP_PATHS, appUrl } from "@/lib/site";
+import { registerOrganization, sessionEmail } from "@/lib/store-verify";
 import {
   domainOf,
   pollTest,
   useSearch,
-  startTest,
   testConfig,
   TestError,
   type LiveEvent,
@@ -30,8 +32,9 @@ import {
 
 /**
  * Test My Catalogue (rainbow `ODIN/specs/nlr/requirements/store-url-audit/store-url-audit.md`).
- * The merchant enters pages from one store; spider reads them in a queue and this shows it live,
- * then the result the way Pingdom shows a speed test (owner, 2026-11-04): number tiles, what each
+ * The visitor enters a store's address and signs in (owner, 2 Dec 2026); the merchant portal then runs
+ * and verifies the test, so the bar starts nothing here. A shared `?id=` link still shows its test live
+ * and then the result the way Pingdom shows a speed test (owner, 2026-11-04): number tiles, what each
  * Pulse product would fix as counts, one finding open as proof, the rest masked to their counts,
  * the calculator on the merchant's own numbers, and the ask.
  *
@@ -39,10 +42,6 @@ import {
  * cannot. `{name}` in a label is filled here.
  */
 export type Labels = Record<string, string>;
-
-function fill(s: string, vars: Record<string, string | number>) {
-  return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
-}
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -81,10 +80,6 @@ export function CatalogueTest({
     [locale],
   );
 
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  // The config could not be fetched: not the same as the test being switched off. Saying "opens
-  // soon" for a failed request told visitors it was closed when it was broken.
-  const [unavailable, setUnavailable] = useState(false);
   // What spider can test today, from its config; laptops and monitors until it answers.
   const [categories, setCategories] = useState<string[]>(["laptop", "monitor"]);
   // All 780 categories of the canonical taxonomy, grouped and labelled by the service.
@@ -96,16 +91,14 @@ export function CatalogueTest({
   const [pages, setPages] = useState<string[]>([]);
   const [pagesOk, setPagesOk] = useState(false);
   const [category, setCategory] = useState<string>("");
-  const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  // The signed-in email; null when signed out, undefined until the session answers.
+  const [who, setWho] = useState<string | null | undefined>(undefined);
+  // The store whose sign-in card is open: a new address closes it.
+  const [cardFor, setCardFor] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
   const [chosen, setId] = useState<string | null | undefined>(undefined);
   const id = chosen === undefined ? search.get("id") : chosen;
-  // Bumped on every submit, so polling restarts even when the API hands back the id already shown:
-  // a reused test has the same id, and without this the page sat on "Waiting in line" (BUG-104).
-  const [run, setRun] = useState(0);
-  // A failed start spent its token too: a new widget, without starting a run (20 Nov 2026).
-  const [retry, setRetry] = useState(0);
   const [state, setState] = useState<TestState | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [reqs, setReqs] = useState<
@@ -119,18 +112,21 @@ export function CatalogueTest({
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState<number | null>(null);
   const started = useRef<number | null>(null);
-  const runAt = useRef<HTMLDivElement>(null);
   const cursor = useRef(0);
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
     testConfig()
       .then((c) => {
-        setEnabled(c.enabled);
         if (c.categories?.length) setCategories(c.categories);
         setTaxonomy({ groups: c.groups, labels: c.labels, draft: c.draft });
       })
-      .catch(() => setUnavailable(true));
+      .catch(() => {}); // the lists keep their defaults
+    void sessionEmail().then(setWho);
+    // Back from the portal, the page may come from the browser's cache still "opening".
+    const back = (e: PageTransitionEvent) => e.persisted && setOpening(false);
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
   }, []);
 
   const apply = useCallback((e: LiveEvent) => {
@@ -179,17 +175,6 @@ export function CatalogueTest({
       );
   }, []);
 
-  // A new test brings its pipeline into view (owner, 6 Nov 2026).
-  useEffect(() => {
-    if (!run) return;
-    requestAnimationFrame(() =>
-      runAt.current?.scrollIntoView({
-        behavior: reducedMotion() ? "auto" : "smooth",
-        block: "start",
-      }),
-    );
-  }, [run]);
-
   // Poll while running; play each batch across the interval so the ticker moves rather than jumps.
   useEffect(() => {
     if (!id) return;
@@ -232,7 +217,7 @@ export function CatalogueTest({
       timers.current.forEach(clearTimeout);
       timers.current = [];
     };
-  }, [id, run, apply, t]);
+  }, [id, apply, t]);
 
   // The clock ticks every second while the test runs, not only when a poll lands (owner, 6 Nov 2026).
   const live =
@@ -249,43 +234,35 @@ export function CatalogueTest({
 
   const domain = domainOf(pages[0] ?? "");
 
-  const submit = async (ev: React.FormEvent) => {
-    ev.preventDefault();
+  // The portal's test page, with every page typed and the category filled in.
+  const portal = `${APP_PATHS.report}?${new URLSearchParams([
+    ...pages.map((p) => ["url", `https://${p}`]),
+    ...(category ? [["category", category]] : []),
+  ])}`;
+
+  // Signed in, or just now: the organization the portal needs, then the portal itself.
+  const open = async () => {
     setError(null);
-    const list = pages;
-    if (!list.length || !pagesOk || !token) return;
-    setBusy(true);
+    setOpening(true);
     try {
-      const r = await startTest(list, token, category || undefined);
-      cursor.current = 0;
-      setRows([]);
-      setReqs({});
-      setEvaluating(false);
-      setFound(null);
-      setStartedAt(null);
-      setElapsed(null);
-      started.current = null;
-      setState(null);
-      setId(r.id);
-      setRun((n) => n + 1);
-      setToken("");
-      window.history.replaceState(null, "", `?id=${r.id}`);
-    } catch (e) {
-      const err = e as TestError;
-      setToken("");
-      setRetry((n) => n + 1);
-      setError(
-        err.details
-          ? Object.values(err.details)[0]!
-          : err.status === 429
-            ? t("tooMany")
-            : err.status === 503
-              ? t("closed")
-              : t("error"),
-      );
-    } finally {
-      setBusy(false);
+      await registerOrganization();
+    } catch {
+      setError(t("error"));
+      return setOpening(false);
     }
+    window.location.assign(appUrl(portal));
+  };
+
+  // The session is known, so the button can say what it will do.
+  const ready = pagesOk && who !== undefined;
+  const showCard =
+    !!domain && cardFor === domain && pagesOk && !who && !opening;
+
+  const submit = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!pagesOk || who === undefined || opening) return;
+    if (who) return void open();
+    setCardFor(domain);
   };
 
   const reset = () => {
@@ -384,17 +361,15 @@ export function CatalogueTest({
   );
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-col">
       {/* Pingdom's layout (owner, 2026-11-04): a band with the heading and one row, address,
           category and the button, which stays put while the result builds underneath. The hero
           background (`hero-bg` and the aurora), like every other hero's (owner, 5 Nov 2026); `isolate` also keeps the bar's
-          glow behind the bar. It clips sideways only, so the category list can hang below it over the next section (`z-10`). Pricing's hero padding, `pt-12 pb-16 lg:pt-16 lg:pb-20`, as the other heroes (owner, 5 Nov 2026). Until a test starts the page stretches the hero to fill the first
-          screen with About Pulse under it, About at its own height and the hero's content centred in the room left
-          over; the title and the bar keep their fixed gap (owner, 5 Nov 2026). */}
+          glow behind the bar. It clips sideways only, so the category list can hang below it over the next section (`z-10`). Pricing's hero padding, `pt-12 pb-16 lg:pt-16 lg:pb-20`, as the other heroes (owner, 5 Nov 2026). Until a test starts the hero and About Pulse
+          fill the first screen together, centred as one group, so a tall screen opens no gap between them (2026-11-26). */}
       <section
-        className={`relative isolate z-10 hero-bg overflow-x-clip border-b border-line ${id ? "" : "flex flex-1 flex-col"}`}
+        className={`relative isolate z-10 overflow-x-clip bg-card ${id ? "border-b border-line" : "flex flex-col"}`}
       >
-        <HeroAurora />
         {/* A row around `frame` so it grows to its usual width (it is content-box with auto margins, and a
             flex column would shrink it to its content), and stretches to the hero's height. */}
         <div className={id ? undefined : "flex flex-1"}>
@@ -402,52 +377,74 @@ export function CatalogueTest({
             className={`frame pt-12 pb-16 lg:pt-16 lg:pb-20 ${id ? "" : "flex flex-1 flex-col justify-center"}`}
           >
             {/* The hero and its form stay put through a run; the run plays below (owner, 6 Nov 2026). */}
-            {header}
-            <form
-              onSubmit={submit}
-              className="mx-auto mt-12 w-full max-w-5xl lg:mt-16"
-              noValidate
-            >
-              {(enabled === false || unavailable) && (
-                <p className="mb-4 text-center text-sm text-pretty text-muted">
-                  {t(unavailable ? "unavailable" : "closed")}
-                </p>
-              )}
-              <fieldset
-                disabled={enabled !== true || busy}
-                className="space-y-3"
-              >
-                <AddressBar
-                  t={t}
-                  initial={search.get("url") ?? ""}
-                  category={category}
-                  categories={categories}
-                  groups={taxonomy.groups ?? []}
-                  labels={taxonomy.labels ?? {}}
-                  locale={locale}
-                  onCategory={setCategory}
-                  onPages={(list, ok) => {
-                    setPages(list);
-                    setPagesOk(ok);
-                  }}
-                  leaving={busy}
-                >
-                  <button
-                    type="submit"
-                    className="btn-primary group min-h-12 rounded-full px-5.5 aria-busy:cursor-progress aria-busy:opacity-100"
-                    disabled={!pagesOk || !token}
-                    aria-busy={busy || undefined}
+            <div>
+              {header}
+              <div className="mx-auto mt-8 w-full max-w-3xl space-y-3">
+                {/* The sign-in card has forms of its own, so it sits outside this one. */}
+                <form onSubmit={submit} noValidate>
+                  <fieldset disabled={opening} className="min-w-0">
+                    <AddressBar
+                      t={t}
+                      initial={search.get("url") ?? ""}
+                      category={category}
+                      categories={categories}
+                      groups={taxonomy.groups ?? []}
+                      labels={taxonomy.labels ?? {}}
+                      locale={locale}
+                      onCategory={setCategory}
+                      onPages={(list, ok) => {
+                        setPages(list);
+                        setPagesOk(ok);
+                      }}
+                      leaving={opening}
+                    >
+                      {/* A round arrow until the address is whole, as a chat composer's; then its action in
+                          words: Sign in, or Continue when the visitor already is. */}
+                      <button
+                        type="submit"
+                        className={`btn-primary min-h-10 shrink-0 rounded-full aria-busy:cursor-progress aria-busy:opacity-100 ${ready ? "" : "size-10 p-0"}`}
+                        disabled={!ready || opening}
+                        aria-busy={opening || undefined}
+                        aria-label={ready ? undefined : t("submit")}
+                        title={ready ? undefined : t("submit")}
+                      >
+                        {ready ? (
+                          <>
+                            {opening && <Spinner />}
+                            {t(who ? "submitContinue" : "submitSignIn")}
+                          </>
+                        ) : (
+                          <ArrowUp className="size-5" aria-hidden />
+                        )}
+                      </button>
+                    </AddressBar>
+                  </fieldset>
+                </form>
+                {opening && (
+                  <p
+                    role="status"
+                    className="ml-5 flex items-center gap-2 text-sm text-muted"
                   >
-                    {busy ? t("starting") : t("submit")}
-                    <ArrowRight
-                      className="size-4 transition-transform duration-200 ease-out-soft group-enabled:group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
-                  </button>
-                </AddressBar>
+                    <Spinner />
+                    {t("opening")}
+                  </p>
+                )}
+                {showCard && (
+                  <SignInCard
+                    t={t}
+                    domain={domain!}
+                    portal={portal}
+                    onSignedIn={(email) => {
+                      setWho(email);
+                      void open();
+                    }}
+                  />
+                )}
                 {/* Three facts, each with its own icon rather than a tick on each (owner's pick C3, 5 Nov 2026), with
                   more room above them (owner, 5 Nov 2026). */}
-                <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1.5 pt-3 text-sm text-muted lg:pt-5">
+                <ul
+                  className={`flex flex-wrap justify-center gap-x-6 gap-y-1.5 pt-3 text-sm text-muted lg:pt-5`}
+                >
                   {(
                     [
                       [Tag, "factFree"],
@@ -464,16 +461,14 @@ export function CatalogueTest({
                     </li>
                   ))}
                 </ul>
-                {/* A token is good for one test: a new one after each start (owner, 6 Nov 2026). */}
-                {enabled && <Turnstile key={`${run}:${retry}`} onToken={setToken} />}
                 {error && !id && (
                   <p className="text-sm text-ink" role="alert">
                     {error}
                   </p>
                 )}
-              </fieldset>
-            </form>
-            {ask}
+              </div>
+              {ask}
+            </div>
           </div>
         </div>
       </section>
@@ -484,11 +479,7 @@ export function CatalogueTest({
         <div className="frame py-12 lg:py-16 empty:hidden">
           {/* The run as a pipeline of stations, kept above the result once it is done; a new test
               scrolls here (owner, 6 Nov 2026). */}
-          {id && (
-            <div ref={runAt} className="scroll-mt-24">
-              {pipeline}
-            </div>
-          )}
+          {id && <div>{pipeline}</div>}
 
           {teaser && state && (
             <div className="mt-14 max-md:mt-10">

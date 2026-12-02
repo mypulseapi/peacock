@@ -43,9 +43,7 @@ export interface DomainRequest {
 }
 
 /** What is left to do once the visitor is signed in. */
-export type Proof =
-  | { kind: "verified"; byEmail: boolean }
-  | { kind: "choose"; orgId: string; reason: string | null };
+export type Proof = { kind: "verified" } | { kind: "choose"; orgId: string };
 
 interface Body<T> {
   data?: T;
@@ -168,24 +166,12 @@ async function domainVerified(orgId: string, domain: string) {
   return domains.some((d) => d.domain === domain && d.verified);
 }
 
-/** After sign-in: the organization, then the domain as verified, verified by the email, or open. */
+/** After sign-in: the organization, then the domain as verified or still to prove. */
 export async function startProof(domain: string): Promise<Proof> {
   const orgId = await organizationId();
-  if (await domainVerified(orgId, domain))
-    return { kind: "verified", byEmail: false };
-  try {
-    await post("/merchant/domains/verify-email", { orgId, domain });
-    return { kind: "verified", byEmail: true };
-  } catch (e) {
-    if (!(e instanceof VerifyError) || e.code !== "EMAIL_NOT_ON_DOMAIN")
-      throw e;
-    const reason = e.details?.reason;
-    return {
-      kind: "choose",
-      orgId,
-      reason: typeof reason === "string" ? reason : null,
-    };
-  }
+  return (await domainVerified(orgId, domain))
+    ? { kind: "verified" }
+    : { kind: "choose", orgId };
 }
 
 /** Claims the domain (the same record again if it is already claimed) and returns its DNS record. */

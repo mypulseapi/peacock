@@ -40,8 +40,8 @@ type Phase =
   | { at: "twofactor" }
   | { at: "setup" }
   | { at: "failed" }
-  | { at: "choose"; orgId: string; reason: string | null }
-  | { at: "done"; byEmail: boolean };
+  | { at: "choose"; orgId: string }
+  | { at: "done" };
 
 /** The step each phase belongs to. */
 const STEP: Record<Phase["at"], 1 | 2 | 3> = {
@@ -86,13 +86,6 @@ const problemOf = (known: Record<string, string>, e: unknown): Problem => {
   const n = e instanceof VerifyError ? e.details?.minutes : undefined;
   if (typeof n !== "number") return { key };
   return { key: (n === 1 && ONE_MINUTE[key]) || key, vars: { n } };
-};
-
-/** Why the visitor's email did not prove the store; spider's `details.reason`. */
-const REASONS: Record<string, string> = {
-  free_provider: "verifyReasonFreeProvider",
-  platform: "verifyReasonPlatform",
-  other_domain: "verifyReasonOtherDomain",
 };
 
 const DOT = {
@@ -156,7 +149,7 @@ export function VerifyCard({
   const [signOutFailed, setSignOutFailed] = useState(false);
   const titleId = useId();
 
-  /** Signed in: make the organization, then see if the domain is verified or the email proves it. */
+  /** Signed in: make the organization, then see if the domain is already verified. */
   const enter = useCallback(
     async (email: string) => {
       setWho(email);
@@ -165,8 +158,8 @@ export function VerifyCard({
         const proof = await startProof(domain);
         setPhase(
           proof.kind === "verified"
-            ? { at: "done", byEmail: proof.byEmail }
-            : { at: "choose", orgId: proof.orgId, reason: proof.reason },
+            ? { at: "done" }
+            : { at: "choose", orgId: proof.orgId },
         );
       } catch {
         setPhase({ at: "failed" });
@@ -204,10 +197,7 @@ export function VerifyCard({
   const portalSignIn = appUrl(
     `${APP_PATHS.signIn}?redirect=${encodeURIComponent(report)}`,
   );
-  const proved =
-    phase.at === "done"
-      ? t(phase.byEmail ? "verifyDoneEmail" : "verifyDone", { domain })
-      : undefined;
+  const proved = phase.at === "done" ? t("verifyDone", { domain }) : undefined;
 
   const signInBody = () => {
     if (phase.at === "boot")
@@ -219,11 +209,7 @@ export function VerifyCard({
       );
     if (phase.at === "email")
       return (
-        <EmailForm
-          t={t}
-          domain={domain}
-          onSent={(email) => setPhase({ at: "code", email })}
-        />
+        <EmailForm t={t} onSent={(email) => setPhase({ at: "code", email })} />
       );
     if (phase.at === "code")
       return (
@@ -273,10 +259,9 @@ export function VerifyCard({
           t={t}
           domain={domain}
           orgId={phase.orgId}
-          reason={phase.reason}
           testId={testId}
           contactHref={contactHref}
-          onVerified={() => setPhase({ at: "done", byEmail: false })}
+          onVerified={() => setPhase({ at: "done" })}
         />
       );
     return null;
@@ -363,17 +348,14 @@ export function TwoFactor({
 
 export function EmailForm({
   t,
-  domain,
   onSent,
 }: {
   t: T;
-  domain: string;
   onSent: (email: string) => void;
 }) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<Problem | null>(null);
   const [pending, setPending] = useState(false);
-  const noteId = useId();
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -396,9 +378,8 @@ export function EmailForm({
         <input
           type="email"
           className="field min-w-0 flex-1 basis-44"
-          placeholder={t("verifyEmailPlaceholder", { domain })}
+          placeholder={t("verifyEmailPlaceholder")}
           aria-label={t("verifyEmailLabel")}
-          aria-describedby={noteId}
           aria-invalid={error?.key === "verifyEmailInvalid"}
           autoComplete="email"
           maxLength={255}
@@ -417,9 +398,6 @@ export function EmailForm({
           {t("verifySendCode")}
         </button>
       </div>
-      <p id={noteId} className="text-sm leading-6 text-muted">
-        {t("verifyEmailNote", { domain })}
-      </p>
       {error ? <Alert>{t(error.key, error.vars)}</Alert> : null}
     </form>
   );
@@ -526,7 +504,6 @@ function Choose({
   t,
   domain,
   orgId,
-  reason,
   testId,
   contactHref,
   onVerified,
@@ -534,7 +511,6 @@ function Choose({
   t: T;
   domain: string;
   orgId: string;
-  reason: string | null;
   testId: string;
   contactHref: string;
   onVerified: () => void;
@@ -561,16 +537,9 @@ function Choose({
 
   return (
     <div className="grid gap-3.5">
-      <div className="grid gap-1">
-        <p className="text-sm leading-6 font-medium text-ink">
-          {t("verifyChoose", { domain })}
-        </p>
-        {reason !== null ? (
-          <p className="text-sm leading-6 text-muted">
-            {t(REASONS[reason] ?? REASONS.other_domain, { domain })}
-          </p>
-        ) : null}
-      </div>
+      <p className="text-sm leading-6 font-medium text-ink">
+        {t("verifyChoose", { domain })}
+      </p>
       <div
         role="group"
         aria-label={t("verifyTabsLabel", { domain })}

@@ -57,7 +57,6 @@ export function SignInCard({
             {step.at === "email" && (
               <EmailForm
                 t={t}
-                domain={domain}
                 onSent={(email) => setStep({ at: "code", email })}
               />
             )}

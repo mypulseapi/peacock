@@ -15,6 +15,7 @@ import { AddressBar } from "./address-bar";
 import { Result } from "./result";
 import { BlockedGuide } from "./blocked-guide";
 import { RunPipeline } from "./run-pipeline";
+import { fill } from "./labels";
 import {
   domainOf,
   pollTest,
@@ -39,10 +40,6 @@ import {
  * cannot. `{name}` in a label is filled here.
  */
 export type Labels = Record<string, string>;
-
-function fill(s: string, vars: Record<string, string | number>) {
-  return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
-}
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -465,7 +462,9 @@ export function CatalogueTest({
                   ))}
                 </ul>
                 {/* A token is good for one test: a new one after each start (owner, 6 Nov 2026). */}
-                {enabled && <Turnstile key={`${run}:${retry}`} onToken={setToken} />}
+                {enabled && (
+                  <Turnstile key={`${run}:${retry}`} onToken={setToken} />
+                )}
                 {error && !id && (
                   <p className="text-sm text-ink" role="alert">
                     {error}

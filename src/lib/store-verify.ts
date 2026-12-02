@@ -145,9 +145,11 @@ export const signOut = async () => {
 
 // ---------- the organization and the store's domain ----------
 
-/** The visitor's organization, made now if they have none (the portal makes the same call). */
+/** The visitor's organization, made now if they have none; safe to call again (the portal makes the same call). */
+export const registerOrganization = () => post("/registration/organization");
+
 async function organizationId(): Promise<string> {
-  await post("/registration/organization");
+  await registerOrganization();
   const me = await get<{
     organizations?: { id: string }[];
     organization?: { id: string };

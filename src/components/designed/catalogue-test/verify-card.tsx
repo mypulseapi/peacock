@@ -237,21 +237,11 @@ export function VerifyCard({
       );
     if (phase.at === "twofactor")
       return (
-        <div className="grid gap-3">
-          <p role="status" className="text-sm leading-6 text-ink">
-            {t("verifyTwoFactor")}
-          </p>
-          <a className="btn-primary w-fit max-sm:w-full" href={portalSignIn}>
-            {t("verifyContinuePortal")}
-          </a>
-          <button
-            type="button"
-            className={linkButton}
-            onClick={() => setPhase({ at: "email" })}
-          >
-            {t("verifyOtherEmail")}
-          </button>
-        </div>
+        <TwoFactor
+          t={t}
+          href={portalSignIn}
+          onBack={() => setPhase({ at: "email" })}
+        />
       );
     return null;
   };
@@ -346,7 +336,32 @@ export function VerifyCard({
 
 // ---------- step 1: sign in ----------
 
-function EmailForm({
+/** Two-factor sign-in is the portal's: the card sends the visitor there. */
+export function TwoFactor({
+  t,
+  href,
+  onBack,
+}: {
+  t: T;
+  href: string;
+  onBack: () => void;
+}) {
+  return (
+    <div className="grid gap-3">
+      <p role="status" className="text-sm leading-6 text-ink">
+        {t("verifyTwoFactor")}
+      </p>
+      <a className="btn-primary w-fit max-sm:w-full" href={href}>
+        {t("verifyContinuePortal")}
+      </a>
+      <button type="button" className={linkButton} onClick={onBack}>
+        {t("verifyOtherEmail")}
+      </button>
+    </div>
+  );
+}
+
+export function EmailForm({
   t,
   domain,
   onSent,
@@ -410,7 +425,7 @@ function EmailForm({
   );
 }
 
-function CodeStep({
+export function CodeStep({
   t,
   email,
   onBack,

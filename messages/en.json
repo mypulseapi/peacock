@@ -409,16 +409,16 @@
       "ogTitle": "Careers at Pulse: build the future of e-commerce",
       "ogDescription": "We are a small team measuring whether product catalogues can support the decisions buyers are trying to make. The open roles, and how we actually work."
     },
-    "badge": "We're Hiring",
+    "badge": "We’re Hiring",
     "title": "Build the Future of",
     "titleHighlight": "E-commerce",
     "description": "Join a team of passionate engineers, designers, and business minds working to transform how online stores understand their customers.",
     "benefits": {
       "title": "Why Join Pulse?",
-      "description": "We're building something special -technology that respects user privacy while delivering exceptional results. Here's what we offer:",
+      "description": "We’re building something special -technology that respects user privacy while delivering exceptional results. Here’s what we offer:",
       "remote": {
         "title": "Remote-First",
-        "description": "Work from anywhere in India or Vietnam. We're a distributed team across Asia."
+        "description": "Work from anywhere in India or Vietnam. We’re a distributed team across Asia."
       },
       "health": {
         "title": "Health & Wellness",
@@ -443,7 +443,7 @@
     },
     "culture": {
       "title": "Our Culture",
-      "description": "We believe the best work happens when talented people have autonomy, clear goals, and the support they need to succeed. We're not about endless meetings or micromanagement.",
+      "description": "We believe the best work happens when talented people have autonomy, clear goals, and the support they need to succeed. We’re not about endless meetings or micromanagement.",
       "async": "Async-first communication",
       "focus": "Focus time protected",
       "results": "Results over hours",
@@ -457,12 +457,12 @@
     },
     "positions": {
       "title": "Open Positions",
-      "noMatch": "Don't see a perfect fit? Email us at",
+      "noMatch": "Don’t see a perfect fit? Email us at",
       "apply": "Apply Now"
     },
     "cta": {
-      "title": "Don't See Your Role?",
-      "description": "We're always interested in meeting exceptional people. Send us your resume and tell us how you'd contribute to Pulse.",
+      "title": "Don’t See Your Role?",
+      "description": "We’re always interested in meeting exceptional people. Send us your resume and tell us how you’d contribute to Pulse.",
       "button": "Get in Touch"
     },
     "heroAlt": "A team around a table with laptops, working through something together.",
@@ -471,8 +471,8 @@
     "notFound": "Position Not Found",
     "allPositions": "All Positions",
     "aboutRole": "About This Role",
-    "whatYouDo": "What You'll Do",
-    "lookingFor": "What We're Looking For",
+    "whatYouDo": "What You’ll Do",
+    "lookingFor": "What We’re Looking For",
     "niceToHave": "Nice to Have"
   },
   "blog": {
@@ -664,46 +664,8 @@
     "switchTo": "Switch language"
   },
   "integrations": {
-    "meta": {
-      "title": "Integrations: connect Pulse to your platform",
-      "description": "Pulse reads your store's public product pages and hands back a ranked repair list. The optional runtime is one script tag alongside your existing stack.",
-      "ogTitle": "Integrations: connect Pulse to your platform",
-      "ogDescription": "Pulse reads your store's public product pages and hands back a ranked repair list. The optional runtime is one script tag alongside your existing stack."
-    },
-    "title": "Ecommerce integrations for Pulse",
-    "description": "Connect Pulse with your existing tech stack. Native integrations for all major platforms, plus flexible APIs for custom setups.",
-    "quickSetup": "Quick Setup",
-    "quickSetupDesc": "Most integrations can be completed in under 30 minutes",
-    "noCodeChanges": "No Code Changes",
-    "noCodeChangesDesc": "Native integrations require zero custom development",
-    "instantValue": "Instant Value",
-    "instantValueDesc": "Start personalizing from the first visitor after setup",
-    "platforms": "Supported Platforms",
-    "platformsDesc": "Native integrations for the platforms you already use",
-    "dataIntegrations": "Data & Marketing Integrations",
-    "dataIntegrationsDesc": "Connect Pulse insights to your analytics and marketing stack",
-    "howItWorks": "How Integration Works",
-    "install": "Install",
-    "installDesc": "Add the Pulse app or snippet to your store. Takes just minutes with our native integrations.",
-    "connect": "Connect",
-    "connectDesc": "Pulse automatically syncs your product catalog and begins learning your inventory.",
-    "personalize": "Personalize",
-    "personalizeDesc": "Real-time inference begins immediately. Every visitor gets a personalized experience.",
-    "customIntegrations": "Build Custom Integrations",
-    "customIntegrationsDesc": "For headless commerce, custom platforms, or unique requirements, our REST API gives you full control over the Pulse inference engine.",
-    "readyToIntegrate": "Ready to Integrate?",
-    "readyToIntegrateDesc": "Our solutions engineers can help you get set up in no time. Most integrations are completed within a single call.",
-    "getStarted": "Get Started Free",
-    "readDocs": "Read the Docs",
-    "available": "Available",
-    "apiDocsItem": "Complete API documentation",
-    "apiSdksItem": "SDKs for JavaScript, Python, Ruby",
-    "apiWebhooksItem": "Webhook support for real-time events",
-    "codeGetInference": "// Rank this session",
-    "codeReturns": "// Returns persona + rankings",
-    "setupLabel": "Setup",
-    "viewDocs": "View Docs",
-    "viewApiDocs": "View API Docs"
+    "title": "Integrations are in the developer handbook",
+    "link": "Open the developer handbook"
   },
   "product": {
     "meta": {
@@ -847,7 +809,7 @@
       "ogDescription": "What Pulse collects and what it never collects, and how the Decision Audit runs without customer records, order history or any personal data at all."
     },
     "title": "Pulse privacy policy",
-    "description": "At Pulse, privacy isn't an afterthought -it's our foundation. We've built our technology to deliver powerful personalization without compromising user privacy.",
+    "description": "At Pulse, privacy isn’t an afterthought -it’s our foundation. We’ve built our technology to deliver powerful personalization without compromising user privacy.",
     "lastUpdated": "Last updated: January 2025",
     "highlights": {
       "title": "Privacy Highlights",
@@ -888,13 +850,13 @@
         ]
       },
       "dontDo": {
-        "title": "What We Don't Do",
+        "title": "What We Don’t Do",
         "items": [
-          "We don't use cookies for tracking",
-          "We don't sell personal data to third parties",
-          "We don't create cross-site tracking profiles",
-          "We don't use fingerprinting techniques",
-          "We don't share individual user data with advertisers"
+          "We don’t use cookies for tracking",
+          "We don’t sell personal data to third parties",
+          "We don’t create cross-site tracking profiles",
+          "We don’t use fingerprinting techniques",
+          "We don’t share individual user data with advertisers"
         ]
       }
     },
@@ -912,7 +874,7 @@
     },
     "contact": {
       "title": "Questions About Privacy?",
-      "description": "We're happy to answer any questions about how we handle your data.",
+      "description": "We’re happy to answer any questions about how we handle your data.",
       "email": "privacy@thepulseapi.com"
     }
   },

@@ -89,16 +89,6 @@ export default function Error({
             support@thepulseapi.com
           </a>
         </div>
-
-        {/* Status Link */}
-        <div className="mt-6">
-          <Link
-            href="/status"
-            className="text-sm text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
-          >
-            Check system status →
-          </Link>
-        </div>
       </div>
     </div>
   );

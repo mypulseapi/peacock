@@ -56,7 +56,7 @@ const jobListings: Record<string, JobListing> = {
     type: "Full-time",
     salary: "Negotiable",
     description:
-      "We're looking for a Senior Machine Learning Engineer to build the models behind Pulse's decisions: reading product evidence, ranking which catalogue gaps are worth fixing, and deciding live which products meet a shopper's requirements. This is a high-impact role where your work decides what merchants fix and what shoppers are shown.",
+      "We’re looking for a Senior Machine Learning Engineer to build the models behind Pulse’s decisions: reading product evidence, ranking which catalogue gaps are worth fixing, and deciding live which products meet a shopper’s requirements. This is a high-impact role where your work decides what merchants fix and what shoppers are shown.",
     responsibilities: [
       "Design and implement models that read product evidence and decide what fits a requirement",
       "Keep model inference fast enough for the live storefront path",
@@ -87,7 +87,7 @@ const jobListings: Record<string, JobListing> = {
     type: "Full-time",
     salary: "Negotiable",
     description:
-      "Join our backend team to design and build the distributed systems that power Pulse. You'll work on high-throughput, low-latency services that handle millions of requests while maintaining strict reliability and performance requirements.",
+      "Join our backend team to design and build the distributed systems that power Pulse. You’ll work on high-throughput, low-latency services that handle millions of requests while maintaining strict reliability and performance requirements.",
     responsibilities: [
       "Design and build scalable backend services",
       "Optimize system performance for sub-50ms response times",
@@ -118,7 +118,7 @@ const jobListings: Record<string, JobListing> = {
     type: "Full-time",
     salary: "Negotiable",
     description:
-      "We're looking for a Frontend Engineer to build beautiful, performant interfaces for our dashboard and integration tools. You'll create experiences that help customers understand their personalization performance and optimize their results.",
+      "We’re looking for a Frontend Engineer to build beautiful, performant interfaces for our dashboard and integration tools. You’ll create experiences that help customers understand their personalization performance and optimize their results.",
     responsibilities: [
       "Build and maintain our customer-facing dashboard",
       "Create data visualizations that surface actionable insights",
@@ -149,7 +149,7 @@ const jobListings: Record<string, JobListing> = {
     type: "Full-time",
     salary: "Negotiable",
     description:
-      "As a Solutions Engineer, you'll help our customers successfully integrate Pulse and maximize their personalization results. You'll bridge the gap between technical implementation and business outcomes, becoming a trusted advisor to our customers.",
+      "As a Solutions Engineer, you’ll help our customers successfully integrate Pulse and maximize their personalization results. You’ll bridge the gap between technical implementation and business outcomes, becoming a trusted advisor to our customers.",
     responsibilities: [
       "Guide customers through Pulse integration and setup",
       "Troubleshoot technical issues and provide solutions",
@@ -180,7 +180,7 @@ const jobListings: Record<string, JobListing> = {
     type: "Full-time",
     salary: "Negotiable",
     description:
-      "We're looking for a Product Designer to shape the future of our product experience. You'll design intuitive interfaces that make complex personalization technology accessible to e-commerce teams of all technical levels.",
+      "We’re looking for a Product Designer to shape the future of our product experience. You’ll design intuitive interfaces that make complex personalization technology accessible to e-commerce teams of all technical levels.",
     responsibilities: [
       "Lead design for our customer dashboard and tools",
       "Conduct user research and synthesize insights",

@@ -473,24 +473,26 @@ export function CatalogueTest({
       {/* A plain block around `frame`: the root is a flex column, which would size `frame` (content-box,
           auto margins) to its widest line instead of the page's width. */}
       {id && (
-        <div className="frame py-12 lg:py-16">
-          {/* The run as a pipeline of stations, kept above the result once it is done (owner, 6 Nov 2026). */}
-          {pipeline}
+        <div>
+          <div className="frame py-12 lg:py-16">
+            {/* The run as a pipeline of stations, kept above the result once it is done (owner, 6 Nov 2026). */}
+            {pipeline}
 
-          {teaser && state && (
-            <div className="mt-14 max-md:mt-10">
-              <Result
-                teaser={teaser}
-                state={state}
-                t={tr}
-                num={num}
-                id={id}
-                locale={locale}
-                category={categoryLabel}
-                onReset={reset}
-              />
-            </div>
-          )}
+            {teaser && state && (
+              <div className="mt-14 max-md:mt-10">
+                <Result
+                  teaser={teaser}
+                  state={state}
+                  t={tr}
+                  num={num}
+                  id={id}
+                  locale={locale}
+                  category={categoryLabel}
+                  onReset={reset}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

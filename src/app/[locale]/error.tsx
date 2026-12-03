@@ -33,7 +33,9 @@ export default function Error({
 
         {/* Error Code */}
         <div className="mb-6">
-          <span className="text-8xl sm:text-9xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent">500</span>
+          <span className="text-8xl sm:text-9xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent">
+            500
+          </span>
         </div>
 
         {/* Message */}
@@ -41,15 +43,19 @@ export default function Error({
           Something Went Wrong
         </h1>
         <p className="text-[var(--text-secondary)] mb-8 max-w-md mx-auto">
-          We encountered an unexpected error. Our team has been notified and is working on it.
-          Please try again in a moment.
+          We encountered an unexpected error. Our team has been notified and is
+          working on it. Please try again in a moment.
         </p>
 
         {/* Error Details (in dev mode) */}
         {process.env.NODE_ENV === "development" && error.message && (
           <div className="glass-card p-4 mb-8 text-left">
-            <p className="text-xs text-[var(--text-muted)] mb-2">Error Details:</p>
-            <code className="text-sm text-red-400 break-all">{error.message}</code>
+            <p className="text-xs text-[var(--text-muted)] mb-2">
+              Error Details:
+            </p>
+            <code className="text-sm text-red-400 break-all">
+              {error.message}
+            </code>
             {error.digest && (
               <p className="text-xs text-[var(--text-muted)] mt-2">
                 Digest: {error.digest}

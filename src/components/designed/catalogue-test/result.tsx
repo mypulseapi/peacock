@@ -23,6 +23,7 @@ import type {
 } from "@/lib/catalogue-test";
 import { VerdictDonut } from "./verdict-donut";
 import { TestedGapsContext } from "../calculator/calculator";
+import { VerifyCard } from "./verify-card";
 
 /**
  * The result as one ranked list (the designer's version C, styled "Report", owner's pick C-3, 5 Nov
@@ -578,21 +579,13 @@ export function Result({
               </p>
             )}
             {teaser.masked.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5">
-                <div>
-                  <h4 className="text-lg font-semibold text-ink">
-                    {t("unlockTitle", { n: num(teaser.masked.length) })}
-                  </h4>
-                  <p className="mt-1 max-w-[56ch] text-sm text-pretty text-muted">
-                    {t("unlockLede")}
-                  </p>
-                </div>
-                <a
-                  href={`/${locale}/contact?ref=${id}`}
-                  className="btn-primary max-md:w-full"
-                >
-                  {t("unlock")}
-                </a>
+              <div className="border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5">
+                <VerifyCard
+                  t={t}
+                  domain={state.domain}
+                  testId={id}
+                  contactHref={href("/en/contact")}
+                />
               </div>
             )}
           </div>

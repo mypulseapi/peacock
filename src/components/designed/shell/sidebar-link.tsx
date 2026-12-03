@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { PanelLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -19,6 +19,20 @@ const strip = (p: string) => p.replace(/\/$/, "");
 const setRail = (closed: boolean) => {
   document.documentElement.dataset.sidebar = closed ? "closed" : "";
 };
+
+/** The homepage, in either language, and `/test-my-catalogue`, which renders the same page. */
+const HOME = /^\/[a-z]{2}(\/test-my-catalogue)?$/;
+
+/** The homepage's own sidebar there (owner's sketch, 3 Dec 2026), the site's everywhere else. */
+export function SidebarSwitch({
+  home,
+  site,
+}: {
+  home: ReactNode;
+  site: ReactNode;
+}) {
+  return HOME.test(strip(usePathname() ?? "")) ? home : site;
+}
 
 /** One sidebar row; the page you are on gets the hover fill and a stronger weight. */
 export function SidebarLink({

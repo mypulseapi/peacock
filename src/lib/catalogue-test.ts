@@ -177,6 +177,22 @@ export const testStats = () =>
     gapsFound: number;
   }>("/stats");
 
+/** A visitor starts a test without signing in, behind Turnstile (owner's sketch, 3 Dec 2026). */
+export const startTest = (
+  urls: string[],
+  recaptchaToken: string,
+  category?: string,
+) =>
+  call<{ id: string; status: string; reused: boolean }>("", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      urls,
+      recaptchaToken,
+      ...(category && { category }),
+    }),
+  });
+
 export const pollTest = (id: string, after: number) =>
   call<TestState>(`/${encodeURIComponent(id)}?after=${after}`);
 

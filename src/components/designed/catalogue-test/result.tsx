@@ -29,8 +29,9 @@ import { VerifyCard } from "./verify-card";
  * The result as one ranked list (the designer's version C, styled "Report", owner's pick C-3, 5 Nov
  * 2026; no motion, the calculator as it was). A verdict panel tinted with the most common result,
  * then every finding in one list, most products first, each with how many products it hits and the
- * Pulse product that fixes it; the first is open as proof and the rest locked behind the full audit.
- * Then the requirements, the AI shopper test, the calculator, what the test cannot see, and every
+ * Pulse product that fixes it. The first three show (the first open as proof); the rest are blurred
+ * behind sign-in (owner's sketch, 3 Dec 2026). Then the requirements, the AI shopper test, the
+ * calculator when the page passes one (it moves behind sign-in), what the test cannot see, and every
  * Pulse product folded into one list. Nothing is drawn once per product: past 12, per-product marks
  * become a proportional bar and the laptops a grid of the sample, so 8 pages and 100 read the same.
  */
@@ -130,8 +131,10 @@ const PULSE_PRODUCTS = 10;
 /** The plan the result recommends: a light wash of the Signal gradient and the solid button. */
 const HIGHLIGHT = "api";
 
-/** Locked findings shown as rows; the rest are counted in one line, so the list stays short. */
-const MASKED_SHOWN = 5;
+/** Findings shown before sign-in, the open one included (owner's sketch, 3 Dec 2026). */
+const SHOWN = 3;
+/** Blurred rows drawn after them, so the list reads as longer without drawing every one. */
+const BLURRED = 3;
 /** Up to this many, marks are drawn one per product; past it, a proportional bar. */
 const PER_UNIT = 12;
 
@@ -224,7 +227,8 @@ export function Result({
   num: (n: number) => string;
   id: string;
   locale: string;
-  calculator: ReactNode;
+  /** The calculator, when the page shows it here; signed out it does not (owner's sketch, 3 Dec 2026). */
+  calculator?: ReactNode;
   /** The category tested, in the page's language. */
   category: string | null;
   onReset: () => void;
@@ -550,7 +554,7 @@ export function Result({
                   </div>
                 </li>
               )}
-              {teaser.masked.slice(0, MASKED_SHOWN).map((m, i) => (
+              {teaser.masked.slice(0, SHOWN - (open ? 1 : 0)).map((m, i) => (
                 // The finding's text is withheld by spider; a bar stands where it would be.
                 <li
                   key={i}
@@ -572,12 +576,27 @@ export function Result({
                   />
                 </li>
               ))}
+              {/* The rest, blurred whole: the sketch's hatched rows, read after sign-in. */}
+              {teaser.masked
+                .slice(SHOWN - (open ? 1 : 0))
+                .slice(0, BLURRED)
+                .map((m, i) => (
+                  <li
+                    key={`b${i}`}
+                    aria-hidden="true"
+                    className={`pointer-events-none grid min-h-23 grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 blur-[3px] select-none max-md:px-5 ${rowGrid}`}
+                  >
+                    <span className="max-md:row-start-2">
+                      {affected(m.affected, m.of)}
+                    </span>
+                    <span className="block h-3 rounded bg-surface-1 max-md:row-start-1" />
+                    <span className="max-md:row-start-3">
+                      {fixedBy(m.product)}
+                    </span>
+                    <Lock className="size-4 text-muted max-md:col-start-2 max-md:row-start-1" />
+                  </li>
+                ))}
             </ul>
-            {teaser.masked.length > MASKED_SHOWN && (
-              <p className="border-t border-line px-6 py-3 text-sm text-muted max-md:px-5">
-                {t("maskedMore", { n: teaser.masked.length - MASKED_SHOWN })}
-              </p>
-            )}
             {teaser.masked.length > 0 && (
               <div className="border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5">
                 <VerifyCard
@@ -660,27 +679,29 @@ export function Result({
         </div>
       </section>
 
-      <section aria-labelledby="money-title">
-        <h3 id="money-title" className={h3}>
-          {t("moneyTitle")}
-        </h3>
-        <p className="mt-1 text-[15px] text-pretty text-muted">
-          {t("moneyLede", {
-            n: num(teaser.tiles.productsToFix),
-            of: num(teaser.tiles.productsTested),
-          })}
-        </p>
-        {/* The calculator's step 5 shows this run's gaps, and leads back to the findings above. */}
-        <TestedGapsContext
-          value={{
-            toFix: teaser.tiles.productsToFix,
-            tested: teaser.tiles.productsTested,
-            findingsId: findings > 0 ? "findings" : null,
-          }}
-        >
-          <div className="mt-4">{calculator}</div>
-        </TestedGapsContext>
-      </section>
+      {calculator && (
+        <section aria-labelledby="money-title">
+          <h3 id="money-title" className={h3}>
+            {t("moneyTitle")}
+          </h3>
+          <p className="mt-1 text-[15px] text-pretty text-muted">
+            {t("moneyLede", {
+              n: num(teaser.tiles.productsToFix),
+              of: num(teaser.tiles.productsTested),
+            })}
+          </p>
+          {/* The calculator's step 5 shows this run's gaps, and leads back to the findings above. */}
+          <TestedGapsContext
+            value={{
+              toFix: teaser.tiles.productsToFix,
+              tested: teaser.tiles.productsTested,
+              findingsId: findings > 0 ? "findings" : null,
+            }}
+          >
+            <div className="mt-4">{calculator}</div>
+          </TestedGapsContext>
+        </section>
+      )}
 
       <section aria-labelledby="cannot-title">
         <h3 id="cannot-title" className={h3}>

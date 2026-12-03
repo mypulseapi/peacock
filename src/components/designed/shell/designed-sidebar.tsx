@@ -6,14 +6,20 @@ import { SIGNIN_URL } from "@/lib/constants";
 import { AGENTS, GOALS, STOREFRONT } from "./designed-header";
 import { SidebarGroup, SidebarLink, SidebarToggle } from "./sidebar-link";
 
-type Item = { href: string; label: string; icon: string };
+type Item = { href: string; label: string; icon: string; external?: boolean };
+
+export type NavGroup = {
+  title: string;
+  icon: string;
+  open?: boolean;
+  items: Item[];
+};
 
 /**
- * The desktop navigation from `xl`, as a chat-style sidebar (logo, then every page by group), closing
- * to a rail of icons. Below `xl` the header's phone menu carries the same links. Same pages and
- * labels as the header, so the two never disagree.
+ * Every page by group, as the sidebar lists them and the homepage's link grid repeats them
+ * (`home-links.tsx`), so the two never disagree.
  */
-export function DesignedSidebar() {
+export function siteNav(): NavGroup[] {
   const t = designedText("shell.designed-header");
   const item = (href: string, label: string, icon: string): Item => ({
     href: designedHref(href),
@@ -21,12 +27,7 @@ export function DesignedSidebar() {
     icon,
   });
 
-  const groups: {
-    title: string;
-    icon: string;
-    open?: boolean;
-    items: Item[];
-  }[] = [
+  return [
     {
       title: t("48"),
       icon: "i-clipboard-check",
@@ -76,6 +77,86 @@ export function DesignedSidebar() {
       ],
     },
   ];
+}
+
+/** The pages after the groups: pricing, opensource, and the developer site, which is another host. */
+export function siteMore(): Item[] {
+  const t = designedText("shell.designed-header");
+  return [
+    { href: designedHref("/en/pricing"), label: t("63"), icon: "i-briefcase" },
+    {
+      href: designedHref("/en/opensource"),
+      label: t("opensource"),
+      icon: "i-github",
+    },
+    {
+      href: "https://developer.thepulseapi.com/",
+      label: t("60"),
+      icon: "i-terminal",
+      external: true,
+    },
+  ];
+}
+
+/** The logo row both sidebars open with; closed to the rail, the mark stands in for the logo. */
+function SidebarTop() {
+  const t = designedText("shell.designed-header");
+  return (
+    <div
+      data-side-row
+      className="flex h-14 shrink-0 items-center justify-between pr-3 pl-5"
+    >
+      <Link
+        href={designedHref("/en")}
+        aria-label="Pulse home"
+        data-rail-hide
+        className="hit-area"
+      >
+        <Image
+          src={asset("brand/logo-v2.webp")}
+          alt="Pulse"
+          width={84}
+          height={28}
+          className="h-7 w-auto theme-dark:hidden"
+          priority
+        />
+        <Image
+          src={asset("brand/logo-white-v2.webp")}
+          alt="Pulse"
+          width={84}
+          height={28}
+          className="hidden h-7 w-auto theme-dark:inline"
+          aria-hidden="true"
+        />
+      </Link>
+      {/* On the rail the mark stands in for the logo, as the merchant portal's does. */}
+      <Link
+        href={designedHref("/en")}
+        aria-label="Pulse home"
+        data-rail-only
+        className="hit-area"
+      >
+        <Image
+          src="/pulse-mark.png"
+          alt=""
+          width={28}
+          height={28}
+          className="size-7"
+        />
+      </Link>
+      <SidebarToggle close={t("closeSidebar")} open={t("openSidebar")} />
+    </div>
+  );
+}
+
+/**
+ * The desktop navigation from `xl`, as a chat-style sidebar (logo, then every page by group), closing
+ * to a rail of icons. Below `xl` the header's phone menu carries the same links. Same pages and
+ * labels as the header, so the two never disagree.
+ */
+export function DesignedSidebar() {
+  const t = designedText("shell.designed-header");
+  const groups = siteNav();
 
   return (
     <aside
@@ -83,50 +164,7 @@ export function DesignedSidebar() {
       data-site-sidebar
       className="sticky top-0 z-40 hidden h-svh w-66 shrink-0 flex-col border-r border-line bg-surface-0 font-display transition-[width] duration-150 ease-out-soft motion-reduce:transition-none xl:flex"
     >
-      <div
-        data-side-row
-        className="flex h-14 shrink-0 items-center justify-between pr-3 pl-5"
-      >
-        <Link
-          href={designedHref("/en")}
-          aria-label="Pulse home"
-          data-rail-hide
-          className="hit-area"
-        >
-          <Image
-            src={asset("brand/logo-v2.webp")}
-            alt="Pulse"
-            width={84}
-            height={28}
-            className="h-7 w-auto theme-dark:hidden"
-            priority
-          />
-          <Image
-            src={asset("brand/logo-white-v2.webp")}
-            alt="Pulse"
-            width={84}
-            height={28}
-            className="hidden h-7 w-auto theme-dark:inline"
-            aria-hidden="true"
-          />
-        </Link>
-        {/* On the rail the mark stands in for the logo, as the merchant portal's does. */}
-        <Link
-          href={designedHref("/en")}
-          aria-label="Pulse home"
-          data-rail-only
-          className="hit-area"
-        >
-          <Image
-            src="/pulse-mark.png"
-            alt=""
-            width={28}
-            height={28}
-            className="size-7"
-          />
-        </Link>
-        <SidebarToggle close={t("closeSidebar")} open={t("openSidebar")} />
-      </div>
+      <SidebarTop />
 
       <nav className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 pb-4 [scrollbar-width:thin]">
         {groups.map((g) => (
@@ -147,38 +185,39 @@ export function DesignedSidebar() {
           </SidebarGroup>
         ))}
         <ul className="mt-3 grid gap-0.5 border-t border-line pt-3">
-          <li>
-            <SidebarLink href={designedHref("/en/pricing")} icon="i-briefcase">
-              {t("63")}
-            </SidebarLink>
-          </li>
-          <li>
-            <SidebarLink href={designedHref("/en/opensource")} icon="i-github">
-              {t("opensource")}
-            </SidebarLink>
-          </li>
-          <li>
-            <a
-              href="https://developer.thepulseapi.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t("60")}
-              data-side-item
-              className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium text-ink hover:bg-surface-1"
-            >
-              <svg className="size-4 shrink-0 text-muted" aria-hidden="true">
-                <use href="#i-terminal" />
-              </svg>
-              <span data-rail-hide>{t("60")}</span>
-              <svg
-                data-rail-hide
-                className="ml-auto size-3.5 -rotate-45 text-muted"
-                aria-hidden="true"
-              >
-                <use href="#i-arrow-right" />
-              </svg>
-            </a>
-          </li>
+          {siteMore().map((i) => (
+            <li key={i.href}>
+              {i.external ? (
+                <a
+                  href={i.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={i.label}
+                  data-side-item
+                  className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium text-ink hover:bg-surface-1"
+                >
+                  <svg
+                    className="size-4 shrink-0 text-muted"
+                    aria-hidden="true"
+                  >
+                    <use href={`#${i.icon}`} />
+                  </svg>
+                  <span data-rail-hide>{i.label}</span>
+                  <svg
+                    data-rail-hide
+                    className="ml-auto size-3.5 -rotate-45 text-muted"
+                    aria-hidden="true"
+                  >
+                    <use href="#i-arrow-right" />
+                  </svg>
+                </a>
+              ) : (
+                <SidebarLink href={i.href} icon={i.icon}>
+                  {i.label}
+                </SidebarLink>
+              )}
+            </li>
+          ))}
         </ul>
       </nav>
 
@@ -206,6 +245,50 @@ export function DesignedSidebar() {
             <use href="#i-message-circle" />
           </svg>
         </Link>
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * The homepage's sidebar (owner's sketch, 3 Dec 2026): the logo, New audit, and Login at the foot. The
+ * pages themselves are the link grid under the bar (`home-links.tsx`), each opening in a new tab.
+ */
+export function HomeSidebar() {
+  const t = designedText("shell.designed-header");
+  const h = designedText("catalogueTest.page");
+  return (
+    <aside
+      aria-label="Main"
+      data-site-sidebar
+      className="sticky top-0 z-40 hidden h-svh w-66 shrink-0 flex-col border-r border-line bg-surface-0 font-display transition-[width] duration-150 ease-out-soft motion-reduce:transition-none xl:flex"
+    >
+      <SidebarTop />
+      <div className="flex-1 px-3 pt-2">
+        <a
+          href={designedHref("/en")}
+          title={h("newAudit")}
+          data-side-item
+          className="btn-secondary min-h-10 w-full justify-start rounded-[10px] px-2.5"
+        >
+          <svg className="size-4 shrink-0 text-primary" aria-hidden="true">
+            <use href="#i-plus" />
+          </svg>
+          <span data-rail-hide>{h("newAudit")}</span>
+        </a>
+      </div>
+      <div className="border-t border-line p-3">
+        <a
+          href={SIGNIN_URL}
+          title={t("46")}
+          data-side-item
+          className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium text-ink hover:bg-surface-1"
+        >
+          <svg className="size-4 shrink-0 text-muted" aria-hidden="true">
+            <use href="#i-user-round" />
+          </svg>
+          <span data-rail-hide>{t("46")}</span>
+        </a>
       </div>
     </aside>
   );

@@ -19,6 +19,8 @@ import {
   DesignedHeader,
   DesignedSidebar,
   DesignedSkipLink,
+  HomeSidebar,
+  SidebarSwitch,
 } from "@/components/designed/shell";
 import { DesignedMotion } from "@/components/designed/motion";
 
@@ -225,7 +227,10 @@ export default async function LocaleLayout({
             <DesignedSkipLink />
             {/* From `xl`, a chat-style layout: the sidebar holds the navigation, the column the page. */}
             <div className="xl:flex">
-              <DesignedSidebar />
+              <SidebarSwitch
+                home={<HomeSidebar />}
+                site={<DesignedSidebar />}
+              />
               <div className="min-w-0 flex-1">
                 <DesignedHeader />
                 <main id="main">{children}</main>

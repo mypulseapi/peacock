@@ -8,19 +8,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArrowUp, Clock, Globe, Tag } from "lucide-react";
+import { ArrowUp, Clock, Globe, LoaderCircle, Tag } from "lucide-react";
+import { Turnstile } from "@/components/Turnstile";
 import { AddressBar } from "./address-bar";
 import { Result } from "./result";
 import { BlockedGuide } from "./blocked-guide";
 import { RunPipeline } from "./run-pipeline";
-import { SignInCard } from "./sign-in-card";
-import { Spinner } from "./verify-parts";
 import { fill } from "./labels";
-import { APP_PATHS, appUrl } from "@/lib/site";
-import { registerOrganization, sessionEmail } from "@/lib/store-verify";
 import {
   domainOf,
   pollTest,
+  startTest,
   useSearch,
   testConfig,
   TestError,
@@ -32,11 +30,10 @@ import {
 
 /**
  * Test My Catalogue (rainbow `ODIN/specs/nlr/requirements/store-url-audit/store-url-audit.md`).
- * The visitor enters a store's address and signs in (owner, 2 Dec 2026); the merchant portal then runs
- * and verifies the test, so the bar starts nothing here. A shared `?id=` link still shows its test live
- * and then the result the way Pingdom shows a speed test (owner, 2026-11-04): number tiles, what each
- * Pulse product would fix as counts, one finding open as proof, the rest masked to their counts,
- * the calculator on the merchant's own numbers, and the ask.
+ * A visitor runs it without signing in (owner's sketch, 3 Dec 2026; it had moved behind sign-in on 2 Dec):
+ * the bar starts a test, and the run, live, then replaces the bar, as a shared `?id=` link does. Then the
+ * result the way Pingdom shows a speed test (owner, 2026-11-04): number tiles, what each
+ * Pulse product would fix as counts, the first findings shown, the rest behind sign-in.
  *
  * Text arrives as props: `designedText` reads the static export's render store, which a client
  * cannot. `{name}` in a label is filled here.
@@ -58,16 +55,17 @@ interface Row {
 export function CatalogueTest({
   labels,
   locale,
-  calculator,
   header,
   ask,
+  links,
 }: {
   labels: Labels;
   locale: string;
-  calculator: ReactNode;
   header: ReactNode;
   /** One line under the bar: ask us to run it instead. Shown with the form, not during a run. */
   ask: ReactNode;
+  /** Every page of the site under the bar (`home-links.tsx`). Shown with the form, not during a run. */
+  links: ReactNode;
 }) {
   const t = useCallback(
     (k: string, vars: Record<string, string | number> = {}) =>
@@ -91,12 +89,18 @@ export function CatalogueTest({
   const [pages, setPages] = useState<string[]>([]);
   const [pagesOk, setPagesOk] = useState(false);
   const [category, setCategory] = useState<string>("");
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  // The config could not be fetched: not the same as the test being switched off. Saying "opens
+  // soon" for a failed request told visitors it was closed when it was broken.
+  const [unavailable, setUnavailable] = useState(false);
+  const [token, setToken] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // The signed-in email; null when signed out, undefined until the session answers.
-  const [who, setWho] = useState<string | null | undefined>(undefined);
-  // The store whose sign-in card is open: a new address closes it.
-  const [cardFor, setCardFor] = useState<string | null>(null);
-  const [opening, setOpening] = useState(false);
+  // Bumped on every submit, so polling restarts even when the API hands back the id already shown:
+  // a reused test has the same id, and without this the page sat on "Waiting in line" (BUG-104).
+  const [run, setRun] = useState(0);
+  // A failed start spent its token too: a new widget, without starting a run (20 Nov 2026).
+  const [retry, setRetry] = useState(0);
   const [chosen, setId] = useState<string | null | undefined>(undefined);
   const id = chosen === undefined ? search.get("id") : chosen;
   const [state, setState] = useState<TestState | null>(null);
@@ -118,15 +122,11 @@ export function CatalogueTest({
   useEffect(() => {
     testConfig()
       .then((c) => {
+        setEnabled(c.enabled);
         if (c.categories?.length) setCategories(c.categories);
         setTaxonomy({ groups: c.groups, labels: c.labels, draft: c.draft });
       })
-      .catch(() => {}); // the lists keep their defaults
-    void sessionEmail().then(setWho);
-    // Back from the portal, the page may come from the browser's cache still "opening".
-    const back = (e: PageTransitionEvent) => e.persisted && setOpening(false);
-    window.addEventListener("pageshow", back);
-    return () => window.removeEventListener("pageshow", back);
+      .catch(() => setUnavailable(true));
   }, []);
 
   const apply = useCallback((e: LiveEvent) => {
@@ -217,7 +217,7 @@ export function CatalogueTest({
       timers.current.forEach(clearTimeout);
       timers.current = [];
     };
-  }, [id, apply, t]);
+  }, [id, run, apply, t]);
 
   // The clock ticks every second while the test runs, not only when a poll lands (owner, 6 Nov 2026).
   const live =
@@ -234,35 +234,44 @@ export function CatalogueTest({
 
   const domain = domainOf(pages[0] ?? "");
 
-  // The portal's test page, with every page typed and the category filled in.
-  const portal = `${APP_PATHS.report}?${new URLSearchParams([
-    ...pages.map((p) => ["url", `https://${p}`]),
-    ...(category ? [["category", category]] : []),
-  ])}`;
-
-  // Signed in, or just now: the organization the portal needs, then the portal itself.
-  const open = async () => {
-    setError(null);
-    setOpening(true);
-    try {
-      await registerOrganization();
-    } catch {
-      setError(t("error"));
-      return setOpening(false);
-    }
-    window.location.assign(appUrl(portal));
-  };
-
-  // The session is known, so the button can say what it will do.
-  const ready = pagesOk && who !== undefined;
-  const showCard =
-    !!domain && cardFor === domain && pagesOk && !who && !opening;
-
-  const submit = (ev: React.FormEvent) => {
+  const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    if (!pagesOk || who === undefined || opening) return;
-    if (who) return void open();
-    setCardFor(domain);
+    if (!pages.length || !pagesOk || !token) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await startTest(pages, token, category || undefined);
+      cursor.current = 0;
+      setRows([]);
+      setReqs({});
+      setEvaluating(false);
+      setFound(null);
+      setStartedAt(null);
+      setElapsed(null);
+      started.current = null;
+      setState(null);
+      setId(r.id);
+      setRun((n) => n + 1);
+      setToken("");
+      window.history.replaceState(null, "", `?id=${r.id}`);
+      // The run takes the bar's place, so the page starts from its top.
+      window.scrollTo({ top: 0, behavior: "auto" });
+    } catch (e) {
+      const err = e as TestError;
+      setToken("");
+      setRetry((n) => n + 1);
+      setError(
+        err.details
+          ? Object.values(err.details)[0]!
+          : err.status === 429
+            ? t("tooMany")
+            : err.status === 503
+              ? t("closed")
+              : t("error"),
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   const reset = () => {
@@ -361,125 +370,112 @@ export function CatalogueTest({
   );
 
   return (
-    <div className="flex flex-col">
-      {/* Pingdom's layout (owner, 2026-11-04): a band with the heading and one row, address,
-          category and the button, which stays put while the result builds underneath. The hero
-          background (`hero-bg` and the aurora), like every other hero's (owner, 5 Nov 2026); `isolate` also keeps the bar's
-          glow behind the bar. It clips sideways only, so the category list can hang below it over the next section (`z-10`). Pricing's hero padding, `pt-12 pb-16 lg:pt-16 lg:pb-20`, as the other heroes (owner, 5 Nov 2026). Until a test starts the hero and About Pulse
-          fill the first screen together, centred as one group, so a tall screen opens no gap between them (2026-11-26). */}
-      <section
-        className={`relative isolate z-10 overflow-x-clip bg-card ${id ? "border-b border-line" : "flex flex-col"}`}
-      >
-        {/* A row around `frame` so it grows to its usual width (it is content-box with auto margins, and a
-            flex column would shrink it to its content), and stretches to the hero's height. */}
-        <div className={id ? undefined : "flex flex-1"}>
-          <div
-            className={`frame pt-12 pb-16 lg:pt-16 lg:pb-20 ${id ? "" : "flex flex-1 flex-col justify-center"}`}
-          >
-            {/* The hero and its form stay put through a run; the run plays below (owner, 6 Nov 2026). */}
-            <div>
+    // Fills the screen's column: the hero centres itself in it, a run starts at its top (owner's sketch).
+    <div className="flex flex-1 flex-col">
+      {/* Before a run: the heading, the bar and the site's pages (owner's sketch, 3 Dec 2026). The hero
+          background clips sideways only, so the category list can hang below it (`z-10`). */}
+      {!id && (
+        <section className="relative isolate z-10 flex flex-1 flex-col overflow-x-clip bg-card">
+          {/* A row around `frame` so it grows to its usual width (it is content-box with auto margins, and a
+              flex column would shrink it to its content), and stretches to the hero's height. */}
+          <div className="flex flex-1">
+            <div className="frame flex flex-1 flex-col justify-center pt-12 pb-16 lg:pt-16 lg:pb-20">
               {header}
-              <div className="mx-auto mt-8 w-full max-w-3xl space-y-3">
-                {/* The sign-in card has forms of its own, so it sits outside this one. */}
-                <form onSubmit={submit} noValidate>
-                  <fieldset disabled={opening} className="min-w-0">
-                    <AddressBar
-                      t={t}
-                      initial={search.get("url") ?? ""}
-                      category={category}
-                      categories={categories}
-                      groups={taxonomy.groups ?? []}
-                      labels={taxonomy.labels ?? {}}
-                      locale={locale}
-                      onCategory={setCategory}
-                      onPages={(list, ok) => {
-                        setPages(list);
-                        setPagesOk(ok);
-                      }}
-                      leaving={opening}
-                    >
-                      {/* A round arrow until the address is whole, as a chat composer's; then its action in
-                          words: Sign in, or Continue when the visitor already is. */}
-                      <button
-                        type="submit"
-                        className={`btn-primary min-h-10 shrink-0 rounded-full aria-busy:cursor-progress aria-busy:opacity-100 ${ready ? "" : "size-10 p-0"}`}
-                        disabled={!ready || opening}
-                        aria-busy={opening || undefined}
-                        aria-label={ready ? undefined : t("submit")}
-                        title={ready ? undefined : t("submit")}
-                      >
-                        {ready ? (
-                          <>
-                            {opening && <Spinner />}
-                            {t(who ? "submitContinue" : "submitSignIn")}
-                          </>
-                        ) : (
-                          <ArrowUp className="size-5" aria-hidden />
-                        )}
-                      </button>
-                    </AddressBar>
-                  </fieldset>
-                </form>
-                {opening && (
-                  <p
-                    role="status"
-                    className="ml-5 flex items-center gap-2 text-sm text-muted"
-                  >
-                    <Spinner />
-                    {t("opening")}
+              <form
+                onSubmit={submit}
+                className="mx-auto mt-8 w-full max-w-3xl"
+                noValidate
+              >
+                {(enabled === false || unavailable) && (
+                  <p className="mb-4 text-center text-sm text-pretty text-muted">
+                    {t(unavailable ? "unavailable" : "closed")}
                   </p>
                 )}
-                {showCard && (
-                  <SignInCard
-                    t={t}
-                    domain={domain!}
-                    portal={portal}
-                    onSignedIn={(email) => {
-                      setWho(email);
-                      void open();
-                    }}
-                  />
-                )}
-                {/* Three facts, each with its own icon rather than a tick on each (owner's pick C3, 5 Nov 2026), with
-                  more room above them (owner, 5 Nov 2026). */}
-                <ul
-                  className={`flex flex-wrap justify-center gap-x-6 gap-y-1.5 pt-3 text-sm text-muted lg:pt-5`}
+                <fieldset
+                  disabled={enabled !== true || busy}
+                  className="min-w-0 space-y-3"
                 >
-                  {(
-                    [
-                      [Tag, "factFree"],
-                      [Globe, "factPublic"],
-                      [Clock, "factTime"],
-                    ] as const
-                  ).map(([Icon, k]) => (
-                    <li key={k} className="inline-flex items-center gap-1.5">
-                      <Icon
-                        className="size-[15px] text-primary/85"
-                        aria-hidden
-                      />
-                      {t(k)}
-                    </li>
-                  ))}
-                </ul>
-                {error && !id && (
-                  <p className="text-sm text-ink" role="alert">
-                    {error}
-                  </p>
-                )}
-              </div>
+                  <AddressBar
+                    t={t}
+                    initial={search.get("url") ?? ""}
+                    category={category}
+                    categories={categories}
+                    groups={taxonomy.groups ?? []}
+                    labels={taxonomy.labels ?? {}}
+                    locale={locale}
+                    onCategory={setCategory}
+                    onPages={(list, ok) => {
+                      setPages(list);
+                      setPagesOk(ok);
+                    }}
+                    leaving={busy}
+                  >
+                    {/* A round send button, as a chat composer's; its words are its name and tooltip. */}
+                    <button
+                      type="submit"
+                      className="btn-primary size-10 min-h-10 shrink-0 rounded-full p-0 aria-busy:cursor-progress aria-busy:opacity-100"
+                      disabled={!pagesOk || !token}
+                      aria-busy={busy || undefined}
+                      aria-label={busy ? t("starting") : t("submit")}
+                      title={busy ? t("starting") : t("submit")}
+                    >
+                      {busy ? (
+                        <LoaderCircle
+                          className="size-5 animate-spin motion-reduce:animate-none"
+                          aria-hidden
+                        />
+                      ) : (
+                        <ArrowUp className="size-5" aria-hidden />
+                      )}
+                    </button>
+                  </AddressBar>
+                  {/* Three facts, each with its own icon rather than a tick on each (owner's pick C3, 5 Nov 2026), with
+                      more room above them (owner, 5 Nov 2026). */}
+                  <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1.5 pt-3 text-sm text-muted lg:pt-5">
+                    {(
+                      [
+                        [Tag, "factFree"],
+                        [Globe, "factPublic"],
+                        [Clock, "factTime"],
+                      ] as const
+                    ).map(([Icon, k]) => (
+                      <li key={k} className="inline-flex items-center gap-1.5">
+                        <Icon
+                          className="size-[15px] text-primary/85"
+                          aria-hidden
+                        />
+                        {t(k)}
+                      </li>
+                    ))}
+                  </ul>
+                  {/* A token is good for one test: a new one after each start (owner, 6 Nov 2026). */}
+                  {enabled && (
+                    <Turnstile
+                      key={`${run}:${retry}`}
+                      onToken={setToken}
+                      className="flex justify-center empty:hidden"
+                    />
+                  )}
+                  {error && (
+                    <p className="text-center text-sm text-ink" role="alert">
+                      {error}
+                    </p>
+                  )}
+                </fieldset>
+              </form>
               {ask}
+              {links}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* A plain block around `frame`: the root is a flex column, which would size `frame` (content-box,
           auto margins) to its widest line instead of the page's width. */}
-      <div className="empty:hidden">
-        <div className="frame py-12 lg:py-16 empty:hidden">
-          {/* The run as a pipeline of stations, kept above the result once it is done; a new test
-              scrolls here (owner, 6 Nov 2026). */}
-          {id && <div>{pipeline}</div>}
+      {id && (
+        <div className="frame py-12 lg:py-16">
+          {/* The run as a pipeline of stations, kept above the result once it is done (owner, 6 Nov 2026). */}
+          {pipeline}
 
           {teaser && state && (
             <div className="mt-14 max-md:mt-10">
@@ -488,16 +484,15 @@ export function CatalogueTest({
                 state={state}
                 t={tr}
                 num={num}
-                id={id!}
+                id={id}
                 locale={locale}
-                calculator={calculator}
                 category={categoryLabel}
                 onReset={reset}
               />
             </div>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

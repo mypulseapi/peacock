@@ -26,7 +26,8 @@ import { CategoryField } from "./category-field";
  * after a pause so it does not flicker on half an address.
  */
 
-const MAX = 20;
+/** Pages a guest can test from one store, free (owner, 4 Dec 2026). */
+const MAX = 3;
 const SEP = /[\s,;]+/;
 
 const bare = (v: string) => v.trim().replace(/^https?:\/\//i, "");

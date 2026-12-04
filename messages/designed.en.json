@@ -2345,7 +2345,7 @@
       "pasteHint": "Paste several pages at once, or separate them with spaces.",
       "readOne": "We'll find the product pages on {domain} and read a sample of them.",
       "readMany": "We'll read only these {n} pages on {domain}.",
-      "maxPages": "Up to 20 pages from one store.",
+      "maxPages": "Up to 3 pages from one store.",
       "keySpace": "to add another page",
       "keyEnter": "to add",
       "already": "Already added",

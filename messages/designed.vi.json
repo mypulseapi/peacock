@@ -2243,7 +2243,7 @@
       "pasteHint": "Dán nhiều địa chỉ trang cùng lúc hoặc nhập các địa chỉ cách nhau bằng dấu cách.",
       "readOne": "Chúng tôi sẽ tìm các trang sản phẩm trên {domain} và chọn một số trang để đọc.",
       "readMany": "Chúng tôi sẽ chỉ đọc {n} trang này trên {domain}.",
-      "maxPages": "Tối đa 20 trang của một cửa hàng.",
+      "maxPages": "Tối đa 3 trang của một cửa hàng.",
       "keySpace": "để thêm trang khác",
       "keyEnter": "để thêm",
       "already": "Đã có trong danh sách",

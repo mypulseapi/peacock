@@ -29,8 +29,8 @@ import { VerifyCard } from "./verify-card";
  * The result as one ranked list (the designer's version C, styled "Report", owner's pick C-3, 5 Nov
  * 2026; no motion, the calculator as it was). A verdict panel tinted with the most common result,
  * then every finding in one list, most products first, each with how many products it hits and the
- * Pulse product that fixes it. The first three show (the first open as proof); the rest are blurred
- * behind sign-in (owner's sketch, 3 Dec 2026). Then the requirements, the AI shopper test, the
+ * Pulse product that fixes it. The first three show (the first open as proof); the rest wait behind
+ * sign-in, with no rows drawn for them (owner, 4 Dec 2026). Then the requirements, the AI shopper test, the
  * calculator when the page passes one (it moves behind sign-in), what the test cannot see, and every
  * Pulse product folded into one list. Nothing is drawn once per product: past 12, per-product marks
  * become a proportional bar and the laptops a grid of the sample, so 8 pages and 100 read the same.
@@ -133,8 +133,6 @@ const HIGHLIGHT = "api";
 
 /** Findings shown before sign-in, the open one included (owner's sketch, 3 Dec 2026). */
 const SHOWN = 3;
-/** Blurred rows drawn after them, so the list reads as longer without drawing every one. */
-const BLURRED = 3;
 /** Up to this many, marks are drawn one per product; past it, a proportional bar. */
 const PER_UNIT = 12;
 
@@ -576,26 +574,6 @@ export function Result({
                   />
                 </li>
               ))}
-              {/* The rest, blurred whole: the sketch's hatched rows, read after sign-in. */}
-              {teaser.masked
-                .slice(SHOWN - (open ? 1 : 0))
-                .slice(0, BLURRED)
-                .map((m, i) => (
-                  <li
-                    key={`b${i}`}
-                    aria-hidden="true"
-                    className={`pointer-events-none grid min-h-23 grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 blur-[3px] select-none max-md:px-5 ${rowGrid}`}
-                  >
-                    <span className="max-md:row-start-2">
-                      {affected(m.affected, m.of)}
-                    </span>
-                    <span className="block h-3 rounded bg-surface-1 max-md:row-start-1" />
-                    <span className="max-md:row-start-3">
-                      {fixedBy(m.product)}
-                    </span>
-                    <Lock className="size-4 text-muted max-md:col-start-2 max-md:row-start-1" />
-                  </li>
-                ))}
             </ul>
             {teaser.masked.length > 0 && (
               <div className="border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5">

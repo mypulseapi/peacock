@@ -5,11 +5,7 @@ import { designedHref, designedText } from "../t";
 import {
   ArrowUpRight,
   BookOpen,
-  ClipboardCheck,
-  LifeBuoy,
-  Plug,
   Settings,
-  Sparkles,
   Tag,
   type LucideIcon,
 } from "lucide-react";
@@ -79,22 +75,19 @@ type Row = {
   away?: boolean;
 };
 
-/** The guest's places, after ChatGPT's signed-out sidebar (owner, 4 Dec 2026). */
+/** The guest's places, after ChatGPT's signed-out sidebar (owner, 4 Dec 2026; products, MCP, the
+ * human-run audit and help taken out the same day). */
 const ROWS: Row[] = [
-  { key: "sideProducts", href: "/en/overview", icon: Sparkles },
-  { key: "sideIntegrations", href: "/en/integrations", icon: Plug },
-  { key: "sideAudit", href: "/en/contact", icon: ClipboardCheck },
   { key: "sidePricing", href: "/en/pricing", icon: Tag, away: true },
   { key: "sideDocs", href: "", icon: BookOpen, away: true },
-  { key: "sideHelp", href: "/en/contact", icon: LifeBuoy, away: true },
 ];
 
 const row =
   "flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium text-ink hover:bg-surface-1";
 
 /**
- * The homepage's sidebar (owner, 3 Dec 2026; rows added 4 Dec after ChatGPT's): the logo, New audit, the
- * guest's places (products, integrations, the human-run audit, then pricing, docs and help in a new tab),
+ * The homepage's sidebar (owner, 3 Dec 2026; rows added 4 Dec after ChatGPT's): the logo, New audit, pricing
+ * and the developer docs in a new tab,
  * Settings (theme and language), and at the foot a card that asks the guest to log in.
  */
 export function HomeSidebar() {

@@ -1,34 +1,64 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Lock, X } from "lucide-react";
+import { APP_PATHS, appUrl } from "@/lib/site";
+import { registerOrganization, sessionEmail } from "@/lib/store-verify";
 import type { T } from "./labels";
-import { VerifyCard } from "./verify-card";
+import { CodeStep, EmailForm, TwoFactor } from "./sign-in-steps";
+import { Alert, Spinner } from "./verify-parts";
 
 /**
  * The sign-in for the full report as a modal (owner, 4 Dec 2026): the button over the blurred findings
- * opens it, and inside is the same flow as before, `VerifyCard` (email code, verify the domain, open the
- * report). A native `<dialog>`: focus stays inside, Escape and the backdrop close it. The card mounts only
- * while it is open, so its session check runs when the visitor asks to sign in.
+ * opens it, and it is a plain sign-in, "Log in with your company account": an emailed code (or the
+ * portal for a two-factor account), then the organization the portal needs, then the portal's report of
+ * this test, which proves the store. A visitor already signed in goes straight there. A native
+ * `<dialog>`: focus stays inside, Escape and the backdrop close it.
  */
-export function SignInDialog({
-  t,
-  domain,
-  testId,
-  contactHref,
-}: {
-  t: T;
-  domain: string;
-  testId: string;
-  contactHref: string;
-}) {
+
+type Step =
+  | { at: "checking" }
+  | { at: "email" }
+  | { at: "code"; email: string }
+  | { at: "twofactor" }
+  | { at: "opening" }
+  | { at: "failed" };
+
+export function SignInDialog({ t, testId }: { t: T; testId: string }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const titleId = useId();
+  const [step, setStep] = useState<Step | null>(null);
+  const report = `${APP_PATHS.report}?id=${encodeURIComponent(testId)}`;
+  // Two-factor sign-in is the portal's: it signs in there and comes back to this report.
+  const portalSignIn = appUrl(
+    `${APP_PATHS.signIn}?redirect=${encodeURIComponent(report)}`,
+  );
+
+  // Signed in, or just now: the organization the portal needs, then the portal itself.
+  const enter = async () => {
+    setStep({ at: "opening" });
+    try {
+      await registerOrganization();
+    } catch {
+      return setStep({ at: "failed" });
+    }
+    window.location.assign(appUrl(report));
+  };
+
   const show = () => {
-    setOpen(true);
+    setStep({ at: "checking" });
     ref.current?.showModal();
+    void sessionEmail().then((email) =>
+      email ? enter() : setStep({ at: "email" }),
+    );
   };
   const close = () => ref.current?.close();
+
+  // The field takes the keyboard when the form appears; the code boxes focus themselves.
+  useEffect(() => {
+    if (step?.at === "email") ref.current?.querySelector("input")?.focus();
+  }, [step?.at]);
+
   return (
     <>
       <button
@@ -42,13 +72,13 @@ export function SignInDialog({
       </button>
       <dialog
         ref={ref}
-        aria-label={t("verifyTitle", { domain })}
-        onClose={() => setOpen(false)}
+        aria-labelledby={titleId}
+        onClose={() => setStep(null)}
         // A click on the backdrop lands on the dialog itself, never on its content.
         onClick={(e) => e.target === e.currentTarget && close()}
-        className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-ink/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-ink/40"
       >
-        <div className="relative p-6 max-md:p-5 [&_h4]:pr-10">
+        <div className="relative p-6 max-md:p-5">
           <button
             type="button"
             onClick={close}
@@ -57,14 +87,55 @@ export function SignInDialog({
           >
             <X className="size-4" aria-hidden="true" />
           </button>
-          {open && (
-            <VerifyCard
-              t={t}
-              domain={domain}
-              testId={testId}
-              contactHref={contactHref}
-            />
-          )}
+          <h2 id={titleId} className="pr-10 text-xl font-semibold text-ink">
+            {t("loginTitle")}
+          </h2>
+          <p className="mt-1 text-[15px] text-muted">{t("loginLead")}</p>
+          <div className="mt-5" aria-live="polite">
+            {(step?.at === "checking" || step?.at === "opening") && (
+              <p
+                role="status"
+                className="flex items-center gap-2 text-sm text-muted"
+              >
+                <Spinner />
+                {t(step.at === "opening" ? "opening" : "verifyChecking")}
+              </p>
+            )}
+            {step?.at === "email" && (
+              <EmailForm
+                t={t}
+                onSent={(email) => setStep({ at: "code", email })}
+              />
+            )}
+            {step?.at === "code" && (
+              <CodeStep
+                t={t}
+                email={step.email}
+                onBack={() => setStep({ at: "email" })}
+                onSignedIn={() => void enter()}
+                onTwoFactor={() => setStep({ at: "twofactor" })}
+              />
+            )}
+            {step?.at === "twofactor" && (
+              <TwoFactor
+                t={t}
+                href={portalSignIn}
+                onBack={() => setStep({ at: "email" })}
+              />
+            )}
+            {step?.at === "failed" && (
+              <div className="grid gap-3">
+                <Alert>{t("verifyFailed")}</Alert>
+                <button
+                  type="button"
+                  className="btn-secondary w-fit"
+                  onClick={() => void enter()}
+                >
+                  {t("verifyRetry")}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </dialog>
     </>

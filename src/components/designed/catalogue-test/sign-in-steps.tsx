@@ -99,13 +99,13 @@ export function EmailForm({
   };
 
   return (
-    <form noValidate className="grid gap-2" onSubmit={submit}>
-      <div className="flex flex-wrap gap-2">
+    <form noValidate className="grid gap-3" onSubmit={submit}>
+      <label className="grid gap-2 text-left text-sm font-medium text-ink">
+        {t("verifyEmailLabel")}
         <input
           type="email"
-          className="field min-w-0 flex-1 basis-44"
+          className="field w-full"
           placeholder={t("verifyEmailPlaceholder")}
-          aria-label={t("verifyEmailLabel")}
           aria-invalid={error?.key === "verifyEmailInvalid"}
           autoComplete="email"
           maxLength={255}
@@ -115,15 +115,11 @@ export function EmailForm({
             setError(null);
           }}
         />
-        <button
-          type="submit"
-          className="btn-primary max-sm:w-full"
-          disabled={pending}
-        >
-          {pending ? <Spinner /> : null}
-          {t("verifySendCode")}
-        </button>
-      </div>
+      </label>
+      <button type="submit" className="btn-primary w-full" disabled={pending}>
+        {pending ? <Spinner /> : null}
+        {t("verifyContinueEmail")}
+      </button>
       {error ? <Alert>{t(error.key, error.vars)}</Alert> : null}
     </form>
   );

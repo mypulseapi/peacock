@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import { Lock, X } from "lucide-react";
+import { asset } from "@/lib/cdn";
 import { APP_PATHS, appUrl } from "@/lib/site";
 import { registerOrganization, sessionEmail } from "@/lib/store-verify";
 import type { T } from "./labels";
@@ -24,7 +26,16 @@ type Step =
   | { at: "opening" }
   | { at: "failed" };
 
-export function SignInDialog({ t, testId }: { t: T; testId: string }) {
+export function SignInDialog({
+  t,
+  testId,
+  locale,
+}: {
+  t: T;
+  testId: string;
+  /** For the Terms and Privacy Policy links. */
+  locale: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [step, setStep] = useState<Step | null>(null);
@@ -76,9 +87,9 @@ export function SignInDialog({ t, testId }: { t: T; testId: string }) {
         onClose={() => setStep(null)}
         // A click on the backdrop lands on the dialog itself, never on its content.
         onClick={(e) => e.target === e.currentTarget && close()}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-ink/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-[440px] rounded-2xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-ink/40"
       >
-        <div className="relative p-6 max-md:p-5">
+        <div className="relative px-8 pt-8 pb-7 max-md:px-5 max-md:pt-6">
           <button
             type="button"
             onClick={close}
@@ -87,11 +98,31 @@ export function SignInDialog({ t, testId }: { t: T; testId: string }) {
           >
             <X className="size-4" aria-hidden="true" />
           </button>
-          <h2 id={titleId} className="pr-10 text-xl font-semibold text-ink">
-            {t("loginTitle")}
-          </h2>
-          <p className="mt-1 text-[15px] text-muted">{t("loginLead")}</p>
-          <div className="mt-5" aria-live="polite">
+          {/* As a sign-in page (the owner's reference, 4 Dec 2026): logo, title, one line, the form, terms. */}
+          <div className="grid justify-items-center pt-4 text-center">
+            <Image
+              src={asset("brand/logo-v2.webp")}
+              alt="Pulse"
+              width={84}
+              height={28}
+              className="h-7 w-auto theme-dark:hidden"
+            />
+            <Image
+              src={asset("brand/logo-white-v2.webp")}
+              alt=""
+              width={84}
+              height={28}
+              className="hidden h-7 w-auto theme-dark:inline"
+            />
+            <h2
+              id={titleId}
+              className="mt-6 text-2xl font-semibold tracking-tight text-balance text-ink"
+            >
+              {t("loginTitle")}
+            </h2>
+            <p className="mt-2 text-[15px] text-muted">{t("loginLead")}</p>
+          </div>
+          <div className="mt-7" aria-live="polite">
             {(step?.at === "checking" || step?.at === "opening") && (
               <p
                 role="status"
@@ -136,6 +167,27 @@ export function SignInDialog({ t, testId }: { t: T; testId: string }) {
               </div>
             )}
           </div>
+          <p className="mt-6 text-center text-sm text-muted">
+            {t("loginTermsBefore")}{" "}
+            <a
+              href={`/${locale}/terms`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink underline underline-offset-4"
+            >
+              {t("loginTerms")}
+            </a>{" "}
+            {t("loginTermsAnd")}{" "}
+            <a
+              href={`/${locale}/privacy`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink underline underline-offset-4"
+            >
+              {t("loginPrivacy")}
+            </a>
+            .
+          </p>
         </div>
       </dialog>
     </>

@@ -2375,10 +2375,9 @@
       "maskedCount": "{n} trên {of} sản phẩm",
       "moneyTitle": "Mỗi điểm chuyển đổi đáng giá bao nhiêu với bạn",
       "moneyLede": "{n} trên {of} sản phẩm đã kiểm tra có thông tin cần sửa. Công cụ tính ban đầu dùng số liệu cửa hàng mẫu; hãy thay bằng số liệu của bạn.",
-      "verifyEmailLabel": "Email của bạn",
+      "verifyEmailLabel": "Email",
       "verifyEmailPlaceholder": "ban@congty.com",
       "verifyEmailInvalid": "Hãy nhập một địa chỉ email hợp lệ.",
-      "verifySendCode": "Gửi mã",
       "verifyCodeSent": "Chúng tôi đã gửi mã 6 số đến {email}.",
       "verifyCodeGroup": "Mã 6 số",
       "verifyDigit": "Số {n} trên 6",
@@ -2475,7 +2474,7 @@
       "startFree": "Bắt đầu miễn phí",
       "inFullAudit": "Đánh giá trong Decision Audit đầy đủ",
       "loginFull": "Đăng nhập để xem đầy đủ",
-      "loginTitle": "Đăng nhập",
+      "loginTitle": "Đăng nhập vào Pulse",
       "loginLead": "Đăng nhập bằng tài khoản công ty của bạn",
       "opening": "Đang mở trang quản lý của Pulse…",
       "close": "Đóng",
@@ -2539,7 +2538,12 @@
       "starting": "Đang bắt đầu",
       "closed": "Kiểm tra danh mục sắp ra mắt. Trong lúc chờ, bạn có thể yêu cầu Decision Audit để chúng tôi kiểm tra giúp bạn.",
       "unavailable": "Hiện không tải được Kiểm tra danh mục. Bạn có thể tải lại trang để thử lại hoặc yêu cầu Decision Audit để chúng tôi kiểm tra giúp bạn.",
-      "tooMany": "Cửa hàng này đã được kiểm tra đủ số lần hôm nay. Vui lòng thử lại vào ngày mai."
+      "tooMany": "Cửa hàng này đã được kiểm tra đủ số lần hôm nay. Vui lòng thử lại vào ngày mai.",
+      "verifyContinueEmail": "Tiếp tục với email",
+      "loginTermsBefore": "Khi tiếp tục, bạn đồng ý với",
+      "loginTerms": "Điều khoản",
+      "loginTermsAnd": "và",
+      "loginPrivacy": "Chính sách quyền riêng tư"
     }
   },
   "overview": {

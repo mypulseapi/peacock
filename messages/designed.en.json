@@ -2477,10 +2477,9 @@
       "maskedCount": "{n} of {of} products",
       "moneyTitle": "What a point of conversion is worth to you",
       "moneyLede": "{n} of the {of} products we tested have something to fix. The calculator opens on an example store: replace its numbers with yours.",
-      "verifyEmailLabel": "Your email",
+      "verifyEmailLabel": "Email",
       "verifyEmailPlaceholder": "you@company.com",
       "verifyEmailInvalid": "Enter a valid email address.",
-      "verifySendCode": "Send code",
       "verifyCodeSent": "We sent a 6-digit code to {email}.",
       "verifyCodeGroup": "6-digit code",
       "verifyDigit": "Digit {n} of 6",
@@ -2577,7 +2576,7 @@
       "startFree": "Start free",
       "inFullAudit": "Assessed in the full Decision Audit",
       "loginFull": "Login to view full",
-      "loginTitle": "Log in",
+      "loginTitle": "Log in to Pulse",
       "loginLead": "Log in with your company account",
       "opening": "Opening the merchant portal…",
       "close": "Close",
@@ -2641,7 +2640,12 @@
       "starting": "Starting",
       "closed": "Test My Catalogue opens soon. Until then, request a Decision Audit and we will run it for you.",
       "unavailable": "Test My Catalogue could not load just now. Refresh the page to try again, or request a Decision Audit and we will run it for you.",
-      "tooMany": "This store has been tested enough for today. Try again tomorrow."
+      "tooMany": "This store has been tested enough for today. Try again tomorrow.",
+      "verifyContinueEmail": "Continue with email",
+      "loginTermsBefore": "By continuing, you agree to our",
+      "loginTerms": "Terms",
+      "loginTermsAnd": "and",
+      "loginPrivacy": "Privacy Policy"
     }
   },
   "overview": {

@@ -267,7 +267,7 @@ export function Result({
   const sampled = Math.max(state.progress.of, tested);
   const findings = shown.length + teaser.masked.length;
   // The sign-in for the full report, a modal on the current flow (owner, 4 Dec 2026).
-  const signIn = <SignInDialog t={t} testId={id} />;
+  const signIn = <SignInDialog t={t} testId={id} locale={locale} />;
   const shownMasked = Math.max(0, SHOWN - shown.length);
   const blurred = teaser.masked.slice(shownMasked, LISTED - shown.length);
   // One finding withheld by spider, as a row: its count and product, a bar where its text would be.

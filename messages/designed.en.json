@@ -2652,11 +2652,6 @@
       "loginTerms": "Terms",
       "loginTermsAnd": "and",
       "loginPrivacy": "Privacy Policy",
-      "sidePricing": "Plans and pricing",
-      "sideDocs": "Developer docs",
-      "sideSettings": "Settings",
-      "sideTheme": "Theme",
-      "sideLanguage": "Language",
       "sideCardTitle": "See the full report",
       "sideCardBody": "Log in to open every finding, keep your audits and connect the MCP server.",
       "sideLogin": "Log in"

@@ -2,18 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/cdn";
 import { designedHref, designedText } from "../t";
-import {
-  ArrowUpRight,
-  BookOpen,
-  Settings,
-  Tag,
-  type LucideIcon,
-} from "lucide-react";
-import { renderLocale } from "@/i18n/render-locale";
 import { SIGNIN_URL } from "@/lib/constants";
-import { docsUrl } from "@/lib/site";
-import { DesignedLocaleMenu } from "./designed-locale-switch";
-import { DesignedThemeSwitch } from "./designed-theme-switch";
 import { SidebarToggle } from "./sidebar-link";
 
 /** The sidebar's logo row; closed to the rail, the mark stands in for the logo. */
@@ -67,35 +56,15 @@ function SidebarTop() {
   );
 }
 
-type Row = {
-  key: string;
-  href: string;
-  icon: LucideIcon;
-  /** Opens in a new tab, marked with an arrow, so the audit on this page stays. */
-  away?: boolean;
-};
-
-/** The guest's places, after ChatGPT's signed-out sidebar (owner, 4 Dec 2026; products, MCP, the
- * human-run audit and help taken out the same day). */
-const ROWS: Row[] = [
-  { key: "sidePricing", href: "/en/pricing", icon: Tag, away: true },
-  { key: "sideDocs", href: "", icon: BookOpen, away: true },
-];
-
 const row =
   "flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium text-ink hover:bg-surface-1";
 
 /**
- * The homepage's sidebar (owner, 3 Dec 2026; rows added 4 Dec after ChatGPT's): the logo, New audit, pricing
- * and the developer docs in a new tab,
- * Settings (theme and language), and at the foot a card that asks the guest to log in.
+ * The homepage's sidebar (owner, 3 Dec 2026): the logo, New audit, and at the foot a card that asks the
+ * guest to log in (4 Dec). Rows after ChatGPT's were tried the same day and all taken out by the owner.
  */
 export function HomeSidebar() {
-  const t = designedText("shell.designed-header");
   const h = designedText("catalogueTest.page");
-  const vi = renderLocale() === "vi";
-  const hrefOf = (r: Row) =>
-    r.key === "sideDocs" ? docsUrl(vi ? "/vi" : "/") : designedHref(r.href);
   return (
     <aside
       aria-label="Main"
@@ -109,57 +78,13 @@ export function HomeSidebar() {
           title={h("newAudit")}
           data-side-item
           aria-current="page"
-          className={`${row} mb-2 bg-surface-1`}
+          className={`${row} bg-surface-1`}
         >
           <svg className="size-4 shrink-0 text-primary" aria-hidden="true">
             <use href="#i-plus" />
           </svg>
           <span data-rail-hide>{h("newAudit")}</span>
         </a>
-        {ROWS.map((r) => (
-          <a
-            key={r.key}
-            href={hrefOf(r)}
-            title={h(r.key)}
-            data-side-item
-            {...(r.away && { target: "_blank", rel: "noopener noreferrer" })}
-            className={`group ${row}`}
-          >
-            <r.icon className="size-4 shrink-0 text-muted" aria-hidden="true" />
-            <span data-rail-hide className="flex-1">
-              {h(r.key)}
-            </span>
-            {r.away && (
-              <>
-                <ArrowUpRight
-                  data-rail-hide
-                  className="size-4 text-muted group-hover:text-ink"
-                  aria-hidden="true"
-                />
-                <span className="sr-only"> {h("newTab")}</span>
-              </>
-            )}
-          </a>
-        ))}
-        <details data-rail-hide className="group/set">
-          <summary className={`${row} cursor-pointer list-none`}>
-            <Settings
-              className="size-4 shrink-0 text-muted"
-              aria-hidden="true"
-            />
-            {h("sideSettings")}
-          </summary>
-          <div className="mt-1 mb-2 grid gap-3 rounded-xl border border-line bg-card p-3 text-sm text-ink">
-            <div className="flex items-center justify-between gap-3">
-              {h("sideTheme")}
-              <DesignedThemeSwitch label={t("themeDark")} />
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              {h("sideLanguage")}
-              <DesignedLocaleMenu heading={t("44")} current={renderLocale()} />
-            </div>
-          </div>
-        </details>
       </nav>
       <div className="border-t border-line p-3">
         <div data-rail-hide className="grid gap-2 p-2">

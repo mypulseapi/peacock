@@ -22,7 +22,7 @@ export function HomeLinks() {
   return (
     <nav
       aria-label={t("linksLabel")}
-      className="mx-auto mt-8 w-full max-w-3xl text-left"
+      className="mx-auto mt-8 w-full max-w-4xl text-left"
     >
       <ul className="grid gap-3 sm:grid-cols-3">
         {links.map((l) => (

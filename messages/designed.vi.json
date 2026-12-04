@@ -2549,7 +2549,19 @@
       "loginTermsBefore": "Khi tiếp tục, bạn đồng ý với",
       "loginTerms": "Điều khoản",
       "loginTermsAnd": "và",
-      "loginPrivacy": "Chính sách quyền riêng tư"
+      "loginPrivacy": "Chính sách quyền riêng tư",
+      "sideProducts": "Sản phẩm",
+      "sideIntegrations": "Tích hợp & MCP",
+      "sideAudit": "Yêu cầu Decision Audit",
+      "sidePricing": "Gói và giá",
+      "sideDocs": "Tài liệu cho lập trình viên",
+      "sideHelp": "Trợ giúp",
+      "sideSettings": "Cài đặt",
+      "sideTheme": "Giao diện",
+      "sideLanguage": "Ngôn ngữ",
+      "sideCardTitle": "Xem báo cáo đầy đủ",
+      "sideCardBody": "Đăng nhập để mở mọi vấn đề, lưu các lần kiểm tra và kết nối MCP server.",
+      "sideLogin": "Đăng nhập"
     }
   },
   "overview": {

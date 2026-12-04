@@ -2651,7 +2651,19 @@
       "loginTermsBefore": "By continuing, you agree to our",
       "loginTerms": "Terms",
       "loginTermsAnd": "and",
-      "loginPrivacy": "Privacy Policy"
+      "loginPrivacy": "Privacy Policy",
+      "sideProducts": "Products",
+      "sideIntegrations": "Integrations & MCP",
+      "sideAudit": "Request a Decision Audit",
+      "sidePricing": "Plans and pricing",
+      "sideDocs": "Developer docs",
+      "sideHelp": "Help",
+      "sideSettings": "Settings",
+      "sideTheme": "Theme",
+      "sideLanguage": "Language",
+      "sideCardTitle": "See the full report",
+      "sideCardBody": "Log in to open every finding, keep your audits and connect the MCP server.",
+      "sideLogin": "Log in"
     }
   },
   "overview": {

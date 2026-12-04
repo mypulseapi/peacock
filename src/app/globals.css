@@ -6473,13 +6473,22 @@ html[data-js] .figure-hold *::after {
   }
 
   /* The header always has its own background and line (owner, 4 Dec 2026: "thêm background vào navbar"),
-     the sidebar's tone; the first section still runs up under it (a spacer of the header's height). */
+     the sidebar's tone; the first section still runs up under it (a spacer of the header's height), except
+     under the homepage's (`data-bare`), which is no bar here: its controls float at the top right of the
+     column (owner, 4 Dec 2026). */
   [data-nav],
   [data-nav][data-scrolled] {
     background-color: var(--color-surface-0);
     border-bottom-color: var(--color-line);
   }
-  #main > :nth-child(1 of :not(script, style, link, template)) {
+  [data-nav][data-bare],
+  [data-nav][data-bare][data-scrolled] {
+    position: absolute;
+    inset-inline: 0;
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+  [data-nav]:not([data-bare]) ~ #main > :nth-child(1 of :not(script, style, link, template)) {
     margin-top: calc(-4.25rem - 1px);
     &::before {
       content: "";

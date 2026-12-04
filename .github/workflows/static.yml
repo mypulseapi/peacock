@@ -1,4 +1,7 @@
-# Build the Next.js site and publish the static export to GitHub Pages.
+# Build the Next.js site and publish the static export to GitHub Pages and, from the same build, to
+# Vercel project pulse-peacock (RAINBOW-318). Pages serves thepulseapi.com until the DNS cutover; Vercel
+# is where the site moves, because /app is rewritten there to the merchant portal (Next.js Multi-Zones),
+# which Pages cannot do. The Vercel job runs only when the variable VERCEL_PROJECT_ID is set.
 #
 # This replaced a workflow that copied hand-written HTML into _site. The site is a Next app now, so
 # the artifact is `out/`, written by `next build` with `output: "export"`.
@@ -32,11 +35,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
@@ -82,6 +85,14 @@ jobs:
           NEXT_PUBLIC_NOINDEX: ${{ vars.NEXT_PUBLIC_NOINDEX || 'false' }}
         run: pnpm build
 
+      # The export as it is, before the Pages CNAME, for the Vercel job.
+      - if: ${{ vars.VERCEL_PROJECT_ID != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-export
+          path: out
+          retention-days: 1
+
       - name: Write the custom domain
         # Pages reads the custom domain from out/CNAME on every deploy. Without it, it drops the
         # domain and the site answers on the github.io host instead.
@@ -99,9 +110,9 @@ jobs:
           printf '%s\n' "$DOMAIN" > out/CNAME
           echo "custom domain: $DOMAIN"
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: out
 
@@ -113,4 +124,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The same build on Vercel. Vercel builds nothing: the export is uploaded with its routing.
+  # Settings: secrets VERCEL_TOKEN, VERCEL_ORG_ID; variables VERCEL_PROJECT_ID (pulse-peacock) and
+  # VERCEL_APP_ORIGIN (a stable *.vercel.app host of the portal, never app.thepulseapi.com, which
+  # would redirect back to /app). A failure here never holds up Pages, which deploys in its own job.
+  vercel:
+    name: Deploy to Vercel
+    needs: build
+    if: ${{ vars.VERCEL_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-export
+          path: out
+
+      - name: Routing (vercel.json)
+        # cleanUrls serves /about from about.html, as Pages does. /app goes to the portal.
+        env:
+          APP_ORIGIN: ${{ vars.VERCEL_APP_ORIGIN }}
+        run: |
+          set -euo pipefail
+          jq -n --arg o "${APP_ORIGIN%/}" '{cleanUrls: true, trailingSlash: false}
+            + (if $o == "" then {} else {rewrites: [
+                {source: "/app", destination: ($o + "/app")},
+                {source: "/app/:path*", destination: ($o + "/app/:path*")}
+              ]} end)' > out/vercel.json
+          cat out/vercel.json
+
+      - name: vercel deploy --prod
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          # The CLI pinned so a release of it cannot change a deploy on its own; --archive=tgz uploads
+          # one tarball instead of thousands of files (the free plan's upload rate limit).
+          url=$(npx --yes vercel@64.2.0 deploy out --prod --yes --archive=tgz --token="$TOKEN")
+          echo "Deployed: $url" | tee -a "$GITHUB_STEP_SUMMARY"

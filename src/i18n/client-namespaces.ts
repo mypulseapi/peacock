@@ -24,7 +24,6 @@ export const CLIENT_NAMESPACES = [
   "cookies",
   "gdpr",
   "industryShell",
-  "integrations",
   "intentPanel",
   "jobForm",
   "nextBest",

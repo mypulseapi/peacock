@@ -54,9 +54,13 @@ const MODELS = [
   },
 ];
 
-/** Pages that are redirects, duplicates or machine endpoints: nothing to answer from. */
+/**
+ * Pages that are redirects, duplicates, machine endpoints or unpublished: nothing to answer from.
+ * /status and /integrations are noindex and out of the sitemap since 2026-12-03, so the assistant
+ * must not quote them either.
+ */
 const SKIP =
-  /^\/(404|_not-found|llms\.txt|robots\.txt|sitemap\.xml)?$|preview-home/;
+  /^\/(404|_not-found|llms\.txt|robots\.txt|sitemap\.xml)?$|^\/(en|vi)\/(status|integrations)$/;
 
 function walk(dir) {
   const out = [];

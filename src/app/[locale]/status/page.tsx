@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { prepareLocale } from "@/i18n/render-locale";
-import { PageSchema } from "@/components/PageSchema";
 import { buildAlternates } from "@/lib/seo";
 import StatusPage from "./StatusPageClient";
 
@@ -16,6 +15,8 @@ export async function generateMetadata({ params }: PageProps) {
   return {
     title: t("title"),
     description: t("description"),
+    // Unpublished 2026-12-03 (BUG-32): sample figures, no live monitoring behind it yet.
+    robots: { index: false },
     alternates: buildAlternates(locale, "/status"),
   };
 }
@@ -28,10 +29,6 @@ export default async function Page({ params }: PageProps) {
   // its own scope, so the page body still falls back to the dynamic path.
   prepareLocale(locale);
 
-  return (
-    <>
-      <PageSchema locale={locale} path="/status" />
-      <StatusPage />
-    </>
-  );
+  // No PageSchema: check:seo fails JSON-LD on a noindex page.
+  return <StatusPage />;
 }

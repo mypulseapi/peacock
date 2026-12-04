@@ -646,46 +646,8 @@
     "switchTo": "Đổi ngôn ngữ"
   },
   "integrations": {
-    "meta": {
-      "title": "Tích hợp: kết nối Pulse với nền tảng của bạn",
-      "description": "Pulse đọc các trang sản phẩm công khai và trả lại danh sách sửa đã xếp hạng. Bộ máy thời gian thực tuỳ chọn chỉ là một thẻ script bên cạnh hệ thống sẵn có.",
-      "ogTitle": "Tích hợp: kết nối Pulse với nền tảng của bạn",
-      "ogDescription": "Pulse đọc các trang sản phẩm công khai và trả lại danh sách sửa đã xếp hạng. Bộ máy thời gian thực tuỳ chọn chỉ là một thẻ script bên cạnh hệ thống sẵn có."
-    },
-    "title": "Tích hợp thương mại điện tử cho Pulse",
-    "description": "Kết nối Pulse với hệ thống thương mại điện tử hiện có. Tích hợp gốc cho tất cả các nền tảng chính, cùng với API linh hoạt cho cài đặt tùy chỉnh.",
-    "quickSetup": "Cài đặt nhanh",
-    "quickSetupDesc": "Hầu hết các tích hợp có thể hoàn thành trong dưới 30 phút",
-    "noCodeChanges": "Không cần thay đổi code",
-    "noCodeChangesDesc": "Tích hợp gốc không yêu cầu phát triển tùy chỉnh",
-    "instantValue": "Giá trị ngay lập tức",
-    "instantValueDesc": "Bắt đầu cá nhân hóa từ khách truy cập đầu tiên sau khi cài đặt",
-    "platforms": "Nền tảng thương mại điện tử",
-    "platformsDesc": "Tích hợp gốc cho các nền tảng bạn đang sử dụng",
-    "dataIntegrations": "Tích hợp dữ liệu & tiếp thị",
-    "dataIntegrationsDesc": "Kết nối thông tin Pulse với hệ thống phân tích và tiếp thị của bạn",
-    "howItWorks": "Cách tích hợp hoạt động",
-    "install": "Cài đặt",
-    "installDesc": "Thêm ứng dụng hoặc đoạn mã Pulse vào cửa hàng. Chỉ mất vài phút với tích hợp gốc.",
-    "connect": "Kết nối",
-    "connectDesc": "Pulse tự động đồng bộ danh mục sản phẩm và bắt đầu học kho hàng của bạn.",
-    "personalize": "Cá nhân hóa",
-    "personalizeDesc": "Suy luận thời gian thực bắt đầu ngay lập tức. Mỗi khách truy cập có trải nghiệm cá nhân hóa.",
-    "customIntegrations": "Xây dựng tích hợp tùy chỉnh",
-    "customIntegrationsDesc": "Cho thương mại headless, nền tảng tùy chỉnh hoặc yêu cầu đặc biệt, API REST cho bạn toàn quyền kiểm soát công cụ suy luận Pulse.",
-    "readyToIntegrate": "Sẵn sàng tích hợp?",
-    "readyToIntegrateDesc": "Đội ngũ kỹ sư giải pháp có thể giúp bạn thiết lập nhanh chóng. Hầu hết các tích hợp được hoàn thành trong một cuộc gọi.",
-    "getStarted": "Bắt đầu miễn phí",
-    "readDocs": "Đọc tài liệu",
-    "available": "Có sẵn",
-    "apiDocsItem": "Tài liệu API đầy đủ",
-    "apiSdksItem": "SDK cho JavaScript, Python, Ruby",
-    "apiWebhooksItem": "Hỗ trợ webhook cho sự kiện thời gian thực",
-    "codeGetInference": "// Suy luận chân dung",
-    "codeReturns": "// Trả về chân dung + thứ hạng",
-    "setupLabel": "Cài đặt",
-    "viewDocs": "Xem tài liệu",
-    "viewApiDocs": "Xem tài liệu API"
+    "title": "Tích hợp nằm trong tài liệu dành cho lập trình viên",
+    "link": "Mở tài liệu"
   },
   "product": {
     "meta": {

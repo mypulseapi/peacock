@@ -50,10 +50,10 @@ interface Row {
   state: "queued" | "inspecting" | "done" | "skipped";
   reason?: string;
   facts?: LiveEvent["facts"];
+  image?: string;
 }
 
 export function CatalogueTest({
-  image?: string;
   labels,
   locale,
   header,
@@ -81,11 +81,11 @@ export function CatalogueTest({
 
   // What spider can test today, from its config; laptops and monitors until it answers.
   const [categories, setCategories] = useState<string[]>(["laptop", "monitor"]);
+  // Pages one test may read, from the same config; the form stays disabled until it answers.
+  const [maxUrls, setMaxUrls] = useState(1);
   // All 780 categories of the canonical taxonomy, grouped and labelled by the service.
   const [taxonomy, setTaxonomy] = useState<
     Pick<TestConfig, "groups" | "labels" | "draft">
-  // Pages one test may read, from the same config; the form stays disabled until it answers.
-  const [maxUrls, setMaxUrls] = useState(1);
   >({});
   // A shared result opens straight on it; ?url= prefills the form (the homepage box links here).
   const search = useSearch();
@@ -126,10 +126,10 @@ export function CatalogueTest({
     testConfig()
       .then((c) => {
         setEnabled(c.enabled);
+        setMaxUrls(c.maxUrls);
         if (c.categories?.length) setCategories(c.categories);
         setTaxonomy({ groups: c.groups, labels: c.labels, draft: c.draft });
       })
-        setMaxUrls(c.maxUrls);
       .catch(() => setUnavailable(true));
   }, []);
 
@@ -411,10 +411,10 @@ export function CatalogueTest({
                     groups={taxonomy.groups ?? []}
                     labels={taxonomy.labels ?? {}}
                     locale={locale}
+                    max={maxUrls}
                     onCategory={setCategory}
                     onPages={(list, ok) => {
                       setPages(list);
-                    max={maxUrls}
                       setPagesOk(ok);
                     }}
                     leaving={busy}

@@ -134,15 +134,6 @@ export async function signInWithCode(
 
 // ---------- the organization and the store's domain ----------
 
-/** The visitor's organization, made now if they have none; safe to call again (the portal makes the same call). */
-export const registerOrganization = () => post("/registration/organization");
-
-// ---------- the developer's page (no sign-in) ----------
-
-const requestPath = (id: string) =>
-  `/public/domain-requests/${encodeURIComponent(id)}`;
-
-export const domainRequest = (id: string) =>
 /**
  * Whether the email's domain is the store's (owner, 4 Dec 2026): the same, or one under the other, so
  * henry@mail.shop.com owns shop.com (`domainOf` already drops `www.`). A free mailbox such as gmail.com
@@ -158,6 +149,15 @@ export function emailOwnsStore(email: string, store: string): boolean {
   );
 }
 
+/** The visitor's organization, made now if they have none; safe to call again (the portal makes the same call). */
+export const registerOrganization = () => post("/registration/organization");
+
+// ---------- the developer's page (no sign-in) ----------
+
+const requestPath = (id: string) =>
+  `/public/domain-requests/${encodeURIComponent(id)}`;
+
+export const domainRequest = (id: string) =>
   get<DomainRequest>(requestPath(id));
 
 export const checkRequest = (id: string) =>

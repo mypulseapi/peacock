@@ -21,6 +21,7 @@
  */
 export { DesignedSkipLink } from "./designed-skip-link";
 export { DesignedHeader } from "./designed-header";
-export { DesignedSidebar, HomeSidebar } from "./designed-sidebar";
+export { DesignedNavbar } from "./designed-navbar";
+export { HomeSidebar } from "./designed-sidebar";
 export { HomeSwitch } from "./sidebar-link";
 export { DesignedFooter } from "./designed-footer";

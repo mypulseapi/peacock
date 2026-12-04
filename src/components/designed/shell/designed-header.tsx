@@ -23,7 +23,7 @@ import { SIGNIN_URL } from "@/lib/constants";
  * search, and the menu listed only the catalogue tools. Third in the panel because the Decision
  * Audit is what is sold first; these act on a live storefront once there is a reason to.
  */
-export const STOREFRONT = [
+const STOREFRONT = [
   { href: "/en/product/decision-api", key: "api", icon: "i-terminal" },
   { href: "/en/product/search", key: "search", icon: "i-user-search" },
   { href: "/en/product/recommendations", key: "recs", icon: "i-sparkles" },
@@ -37,13 +37,13 @@ export const STOREFRONT = [
 
 // The Solutions panel (2026-10-26, was "Templates"): agents first, because a decision call AI agents
 // use in any industry is the proposition now (ODIN/strategy/OPEN-SOURCE.md §0).
-export const AGENTS = [
+const AGENTS = [
   { href: "/en/agents/shopping-assistants", key: "agentShop", icon: "i-cart" },
   { href: "/en/agents/procurement", key: "agentProc", icon: "i-factory" },
   { href: "/en/agents/travel", key: "agentTravel", icon: "i-globe" },
   { href: "/en/agents/coding-agents", key: "agentCode", icon: "i-terminal" },
 ];
-export const GOALS = [
+const GOALS = [
   {
     href: "/en/use-cases/promotions-that-pay",
     key: "goalPromo",

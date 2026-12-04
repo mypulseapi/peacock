@@ -17,7 +17,7 @@ import { IconSprite } from "@/components/designed/icon-sprite";
 import {
   DesignedFooter,
   DesignedHeader,
-  DesignedSidebar,
+  DesignedNavbar,
   DesignedSkipLink,
   HomeSidebar,
   HomeSwitch,
@@ -225,11 +225,15 @@ export default async function LocaleLayout({
               <NavigationProgress />
             </Suspense>
             <DesignedSkipLink />
-            {/* From `xl`, a chat-style layout: the sidebar holds the navigation, the column the page. */}
+            {/* The homepage, from `xl`, is chat-style: its sidebar (New audit, Login), the column the page.
+                Every other page has staging's navbar and no sidebar (owner, 4 Dec 2026). */}
             <div className="xl:flex">
-              <HomeSwitch home={<HomeSidebar />} site={<DesignedSidebar />} />
+              <HomeSwitch home={<HomeSidebar />} site={null} />
               <div className="min-w-0 flex-1">
-                <DesignedHeader />
+                <HomeSwitch
+                  home={<DesignedHeader />}
+                  site={<DesignedNavbar />}
+                />
                 <main id="main">{children}</main>
                 {/* B4: ordered by what this visit has not answered. Renders nothing when nothing is. */}
                 <Suspense fallback={null}></Suspense>

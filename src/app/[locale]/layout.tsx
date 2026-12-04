@@ -20,7 +20,7 @@ import {
   DesignedSidebar,
   DesignedSkipLink,
   HomeSidebar,
-  SidebarSwitch,
+  HomeSwitch,
 } from "@/components/designed/shell";
 import { DesignedMotion } from "@/components/designed/motion";
 
@@ -227,16 +227,14 @@ export default async function LocaleLayout({
             <DesignedSkipLink />
             {/* From `xl`, a chat-style layout: the sidebar holds the navigation, the column the page. */}
             <div className="xl:flex">
-              <SidebarSwitch
-                home={<HomeSidebar />}
-                site={<DesignedSidebar />}
-              />
+              <HomeSwitch home={<HomeSidebar />} site={<DesignedSidebar />} />
               <div className="min-w-0 flex-1">
                 <DesignedHeader />
                 <main id="main">{children}</main>
                 {/* B4: ordered by what this visit has not answered. Renders nothing when nothing is. */}
                 <Suspense fallback={null}></Suspense>
-                <DesignedFooter />
+                {/* No footer on the homepage (owner, 4 Dec 2026): the link grid under the bar replaces it. */}
+                <HomeSwitch home={null} site={<DesignedFooter />} />
               </div>
             </div>
             {/* Ask Pulse is switched off for now (the dev, 25 Nov 2026): put <AssistantPanel /> back here to

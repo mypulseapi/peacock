@@ -23,8 +23,8 @@ const setRail = (closed: boolean) => {
 /** The homepage, in either language, and `/test-my-catalogue`, which renders the same page. */
 const HOME = /^\/[a-z]{2}(\/test-my-catalogue)?$/;
 
-/** The homepage's own sidebar there (owner's sketch, 3 Dec 2026), the site's everywhere else. */
-export function SidebarSwitch({
+/** One thing on the homepage, another everywhere else: its own sidebar (owner's sketch, 3 Dec 2026), and no footer (4 Dec). */
+export function HomeSwitch({
   home,
   site,
 }: {

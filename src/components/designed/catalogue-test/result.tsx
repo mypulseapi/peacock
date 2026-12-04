@@ -133,6 +133,8 @@ const HIGHLIGHT = "api";
 
 /** Findings shown before sign-in, the open one included (owner's sketch, 3 Dec 2026). */
 const SHOWN = 3;
+/** Findings listed in all, the rest blurred under one sign-in button (owner, 4 Dec 2026). */
+const LISTED = 10;
 /** Up to this many, marks are drawn one per product; past it, a proportional bar. */
 const PER_UNIT = 12;
 
@@ -262,6 +264,27 @@ export function Result({
   const tested = teaser.products;
   const sampled = Math.max(state.progress.of, tested);
   const findings = (open ? 1 : 0) + teaser.masked.length;
+  const shownMasked = SHOWN - (open ? 1 : 0);
+  const blurred = teaser.masked.slice(shownMasked, LISTED - (open ? 1 : 0));
+  // One finding withheld by spider, as a row: its count and product, a bar where its text would be.
+  const maskedRow = (m: (typeof teaser.masked)[number], i: number) => (
+    // The finding's text is withheld by spider; a bar stands where it would be.
+    <li
+      key={i}
+      className={`grid min-h-23 grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 max-md:px-5 ${rowGrid}`}
+    >
+      <span className="max-md:row-start-2">{affected(m.affected, m.of)}</span>
+      <span
+        aria-hidden="true"
+        className="block h-3 rounded bg-surface-1 blur-[1px] max-md:row-start-1"
+      />
+      <span className="max-md:row-start-3">{fixedBy(m.product)}</span>
+      <Lock
+        aria-label={t("inFullAudit")}
+        className="size-4 text-muted max-md:col-start-2 max-md:row-start-1"
+      />
+    </li>
+  );
   const tiles = [
     {
       label: t("tileProducts"),
@@ -552,31 +575,30 @@ export function Result({
                   </div>
                 </li>
               )}
-              {teaser.masked.slice(0, SHOWN - (open ? 1 : 0)).map((m, i) => (
-                // The finding's text is withheld by spider; a bar stands where it would be.
-                <li
-                  key={i}
-                  className={`grid min-h-23 grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 max-md:px-5 ${rowGrid}`}
-                >
-                  <span className="max-md:row-start-2">
-                    {affected(m.affected, m.of)}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="block h-3 rounded bg-surface-1 blur-[1px] max-md:row-start-1"
-                  />
-                  <span className="max-md:row-start-3">
-                    {fixedBy(m.product)}
-                  </span>
-                  <Lock
-                    aria-label={t("inFullAudit")}
-                    className="size-4 text-muted max-md:col-start-2 max-md:row-start-1"
-                  />
-                </li>
-              ))}
+              {teaser.masked.slice(0, shownMasked).map(maskedRow)}
             </ul>
+            {/* The rest up to ten, blurred whole, under one button to the sign-in below (owner's sketch). */}
+            {blurred.length > 0 && (
+              <div className="relative border-t border-line">
+                <ul
+                  aria-hidden="true"
+                  className="pointer-events-none divide-y divide-line blur-[3px] select-none"
+                >
+                  {blurred.map(maskedRow)}
+                </ul>
+                <div className="absolute inset-0 grid place-items-center bg-card/40">
+                  <a href="#verify" className="btn-primary">
+                    <Lock className="size-4" aria-hidden="true" />
+                    {t("loginFull")}
+                  </a>
+                </div>
+              </div>
+            )}
             {teaser.masked.length > 0 && (
-              <div className="border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5">
+              <div
+                id="verify"
+                className="scroll-mt-24 border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5"
+              >
                 <VerifyCard
                   t={t}
                   domain={state.domain}

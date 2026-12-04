@@ -53,6 +53,7 @@ interface Row {
 }
 
 export function CatalogueTest({
+  image?: string;
   labels,
   locale,
   header,
@@ -83,6 +84,8 @@ export function CatalogueTest({
   // All 780 categories of the canonical taxonomy, grouped and labelled by the service.
   const [taxonomy, setTaxonomy] = useState<
     Pick<TestConfig, "groups" | "labels" | "draft">
+  // Pages one test may read, from the same config; the form stays disabled until it answers.
+  const [maxUrls, setMaxUrls] = useState(1);
   >({});
   // A shared result opens straight on it; ?url= prefills the form (the homepage box links here).
   const search = useSearch();
@@ -126,6 +129,7 @@ export function CatalogueTest({
         if (c.categories?.length) setCategories(c.categories);
         setTaxonomy({ groups: c.groups, labels: c.labels, draft: c.draft });
       })
+        setMaxUrls(c.maxUrls);
       .catch(() => setUnavailable(true));
   }, []);
 
@@ -138,7 +142,11 @@ export function CatalogueTest({
     if (e.type === "inspecting" && e.url) {
       setNow(e.url);
       setRows((r) =>
-        r.map((x) => (x.url === e.url ? { ...x, state: "inspecting" } : x)),
+        r.map((x) =>
+          x.url === e.url
+            ? { ...x, state: "inspecting", image: e.image ?? x.image }
+            : x,
+        ),
       );
     }
     if (e.type === "inspected" && e.url) {
@@ -406,6 +414,7 @@ export function CatalogueTest({
                     onCategory={setCategory}
                     onPages={(list, ok) => {
                       setPages(list);
+                    max={maxUrls}
                       setPagesOk(ok);
                     }}
                     leaving={busy}

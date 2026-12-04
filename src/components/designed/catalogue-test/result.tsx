@@ -234,10 +234,11 @@ export function Result({
   onReset: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  // The findings shown in full, by place in the list; each opens and closes on its own.
-  const [collapsed, setCollapsed] = useState<number[]>([]);
+  // The findings shown in full, by place in the list; only the first starts open, each opens and closes
+  // on its own (owner, 4 Dec 2026).
+  const [opened, setOpened] = useState<number[]>([0]);
   const toggle = (n: number) =>
-    setCollapsed((c) => (c.includes(n) ? c.filter((x) => x !== n) : [...c, n]));
+    setOpened((o) => (o.includes(n) ? o.filter((x) => x !== n) : [...o, n]));
   const shown = useMemo(
     () => teaser.shown ?? (teaser.open ? [teaser.open] : []),
     [teaser.shown, teaser.open],
@@ -267,7 +268,9 @@ export function Result({
   const sampled = Math.max(state.progress.of, tested);
   const findings = shown.length + teaser.masked.length;
   // The sign-in for the full report, a modal on the current flow (owner, 4 Dec 2026).
-  const signIn = <SignInDialog t={t} testId={id} locale={locale} />;
+  const signIn = (
+    <SignInDialog t={t} testId={id} domain={state.domain} locale={locale} />
+  );
   const shownMasked = Math.max(0, SHOWN - shown.length);
   const blurred = teaser.masked.slice(shownMasked, LISTED - shown.length);
   // One finding withheld by spider, as a row: its count and product, a bar where its text would be.
@@ -480,7 +483,7 @@ export function Result({
             </div>
             <ul className="divide-y divide-line">
               {shown.map((open, n) => {
-                const expanded = !collapsed.includes(n);
+                const expanded = opened.includes(n);
                 return (
                   <li
                     key={n}

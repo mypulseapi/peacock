@@ -33,6 +33,9 @@ export interface LiveEvent {
   category?: string;
   discovered?: number;
   urls?: string[];
+  /** The page's own image (its first product image or og:image), on `inspecting`, for the scan view.
+   *  Asked of spider's owner (4 Dec 2026); absent until then. */
+  image?: string;
   schema?: boolean;
   facts?: {
     visible: number;

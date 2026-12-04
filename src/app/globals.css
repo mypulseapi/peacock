@@ -6495,3 +6495,37 @@ html[data-js] .figure-hold *::after {
     }
   }
 }
+
+/* The scan line over the page spider is looking at (scan-view.tsx, owner 4 Dec 2026). */
+.scan-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 56px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--color-primary) 22%, transparent) 85%,
+    var(--color-primary)
+  );
+  transform: translateY(-56px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-line {
+    animation: scanLine 1.8s linear infinite;
+  }
+  @keyframes scanLine {
+    from {
+      transform: translateY(-56px);
+    }
+    to {
+      transform: translateY(18rem);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    display: none;
+  }
+}

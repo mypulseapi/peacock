@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import type { RequirementResult } from "@/lib/catalogue-test";
+import { ScanView } from "./scan-view";
 
 /**
  * A running test as a pipeline of stations (owner, 5 Nov 2026: 21st.dev's "build pipeline" look, the
@@ -47,6 +48,8 @@ export interface PipelinePage {
   state: "queued" | "inspecting" | "done" | "skipped";
   reason?: string;
   facts?: Facts;
+  /** The page's image from spider, for the scan view. */
+  image?: string;
 }
 
 const STAGES = [
@@ -739,6 +742,17 @@ export function RunPipeline({
           })}
         </ul>
       </div>
+
+      {/* What spider is looking at, while it finds and reads pages (owner, 4 Dec 2026). */}
+      {running && (
+        <ScanView
+          t={t}
+          status={status}
+          domain={domain}
+          pages={pages}
+          now={now}
+        />
+      )}
 
       {/* The stage's table while it runs; once done, the result below says it all (owner, 6 Nov 2026). */}
       {/* A table only while pages are read and requirements tested: the queue and the search for pages

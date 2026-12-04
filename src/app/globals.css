@@ -6472,18 +6472,11 @@ html[data-js] .figure-hold *::after {
     padding-inline: 0.625rem;
   }
 
-  /* The header takes the page's own background: transparent over the first section, which runs up
-     under it (a spacer of the header's height opens it, inside its box, so its glow layers reach the
-     top too), and solid once the page scrolls (data-scrolled, HeaderScrolled). */
-  [data-nav] {
-    background-color: transparent;
-    border-bottom-color: transparent;
-    transition:
-      background-color 150ms,
-      border-color 150ms;
-  }
+  /* The header always has its own background and line (owner, 4 Dec 2026: "thêm background vào navbar"),
+     the sidebar's tone; the first section still runs up under it (a spacer of the header's height). */
+  [data-nav],
   [data-nav][data-scrolled] {
-    background-color: var(--color-card);
+    background-color: var(--color-surface-0);
     border-bottom-color: var(--color-line);
   }
   #main > :nth-child(1 of :not(script, style, link, template)) {

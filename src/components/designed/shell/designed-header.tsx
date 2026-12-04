@@ -62,12 +62,17 @@ const GOALS = [
   },
 ];
 
-export function DesignedHeader() {
+/**
+ * `phoneOnly`: the homepage's, which has no top bar from `xl` (owner, 4 Dec 2026): its sidebar holds the
+ * logo there, and below `xl`, where the sidebar is hidden, this bar is still the way to the menu.
+ */
+export function DesignedHeader({ phoneOnly = false }: { phoneOnly?: boolean }) {
   const t = designedText("shell.designed-header");
   return (
     <header
-      className="sticky top-0 z-50 border-b border-line bg-card font-display"
+      className={`sticky top-0 z-50 border-b border-line bg-card font-display${phoneOnly ? " xl:hidden" : ""}`}
       data-nav
+      data-phone-only={phoneOnly || undefined}
     >
       <div className="frame flex h-17 items-center justify-between gap-4 lg:gap-2 xl:justify-end xl:gap-4">
         {/* From `xl`, only while the sidebar is closed (globals.css): the button that opens it again. */}

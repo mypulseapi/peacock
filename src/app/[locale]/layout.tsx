@@ -231,7 +231,7 @@ export default async function LocaleLayout({
               <HomeSwitch home={<HomeSidebar />} site={null} />
               <div className="min-w-0 flex-1">
                 <HomeSwitch
-                  home={<DesignedHeader />}
+                  home={<DesignedHeader phoneOnly />}
                   site={<DesignedNavbar />}
                 />
                 <main id="main">{children}</main>

@@ -98,13 +98,15 @@ export function SignInDialog({
           >
             <X className="size-4" aria-hidden="true" />
           </button>
-          {/* As a sign-in page (the owner's reference, 4 Dec 2026): logo, title, one line, the form, terms. */}
+          {/* As a sign-in page (the owner's reference, 4 Dec 2026): logo, title, one line, the form, terms.
+              The logo is marked ready, so it never takes the loading placeholder images in `main` get. */}
           <div className="grid justify-items-center pt-4 text-center">
             <Image
               src={asset("brand/logo-v2.webp")}
               alt="Pulse"
               width={84}
               height={28}
+              data-media-ready
               className="h-7 w-auto theme-dark:hidden"
             />
             <Image
@@ -112,6 +114,7 @@ export function SignInDialog({
               alt=""
               width={84}
               height={28}
+              data-media-ready
               className="hidden h-7 w-auto theme-dark:inline"
             />
             <h2

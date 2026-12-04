@@ -98,15 +98,6 @@ export const PAGE_CATALOGUE: readonly PageItem[] = [
     depth: "explainer",
     decides: ["what-it-does", "how-it-works"],
   },
-  // Temporary: the converted home page, rendered alongside the current one so the two can be
-  // compared before anything a visitor sees changes. noindex, and deleted once it lands on /.
-  {
-    route: "/preview-home",
-    audience: "any",
-    area: "none",
-    depth: "entry",
-    decides: ["what-it-does", "does-it-fit-me"],
-  },
 
   // Product
   {

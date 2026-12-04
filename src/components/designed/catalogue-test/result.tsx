@@ -23,7 +23,7 @@ import type {
 } from "@/lib/catalogue-test";
 import { VerdictDonut } from "./verdict-donut";
 import { TestedGapsContext } from "../calculator/calculator";
-import { VerifyCard } from "./verify-card";
+import { SignInDialog } from "./sign-in-dialog";
 
 /**
  * The result as one ranked list (the designer's version C, styled "Report", owner's pick C-3, 5 Nov
@@ -266,6 +266,15 @@ export function Result({
   const tested = teaser.products;
   const sampled = Math.max(state.progress.of, tested);
   const findings = shown.length + teaser.masked.length;
+  // The sign-in for the full report, a modal on the current flow (owner, 4 Dec 2026).
+  const signIn = (
+    <SignInDialog
+      t={t}
+      domain={state.domain}
+      testId={id}
+      contactHref={href("/en/contact")}
+    />
+  );
   const shownMasked = Math.max(0, SHOWN - shown.length);
   const blurred = teaser.masked.slice(shownMasked, LISTED - shown.length);
   // One finding withheld by spider, as a row: its count and product, a bar where its text would be.
@@ -597,24 +606,14 @@ export function Result({
                   {blurred.map(maskedRow)}
                 </ul>
                 <div className="absolute inset-0 grid place-items-center bg-card/40">
-                  <a href="#verify" className="btn-primary">
-                    <Lock className="size-4" aria-hidden="true" />
-                    {t("loginFull")}
-                  </a>
+                  {signIn}
                 </div>
               </div>
             )}
-            {teaser.masked.length > 0 && (
-              <div
-                id="verify"
-                className="scroll-mt-24 border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5"
-              >
-                <VerifyCard
-                  t={t}
-                  domain={state.domain}
-                  testId={id}
-                  contactHref={href("/en/contact")}
-                />
+            {/* Nothing blurred, something still withheld: the same button under the list. */}
+            {blurred.length === 0 && teaser.masked.length > 0 && (
+              <div className="grid place-items-center border-t border-line px-6 py-6">
+                {signIn}
               </div>
             )}
           </div>

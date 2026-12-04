@@ -229,9 +229,9 @@ export default async function LocaleLayout({
                 Every other page has staging's navbar and no sidebar (owner, 4 Dec 2026). */}
             <div className="xl:flex">
               <HomeSwitch home={<HomeSidebar />} site={null} />
-              <div className="min-w-0 flex-1">
+              <div className="relative min-w-0 flex-1">
                 <HomeSwitch
-                  home={<DesignedHeader phoneOnly />}
+                  home={<DesignedHeader bare />}
                   site={<DesignedNavbar />}
                 />
                 <main id="main">{children}</main>

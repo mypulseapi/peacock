@@ -35,9 +35,13 @@ export function CatalogueTestPage() {
       {t("askLead")}{" "}
       <a
         href={designedHref("/en/contact")}
+        // A new tab, as the cards under it: the audit on this page stays (owner, 4 Dec 2026).
+        target="_blank"
+        rel="noopener noreferrer"
         className="group font-medium text-primary underline-offset-4 hover:underline"
       >
         {t("ctaButton")}
+        <span className="sr-only"> {t("newTab")}</span>
         <ArrowRight
           className="ml-0.5 inline size-3.5 align-[-2px] transition-transform duration-200 ease-out-soft group-hover:translate-x-0.5"
           aria-hidden

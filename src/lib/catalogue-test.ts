@@ -92,6 +92,9 @@ export interface Teaser {
     products: number | null;
   }[];
   open: Finding | null;
+  /** The first three findings in full, the open one first (owner, 4 Dec 2026). Asked of road-runner, which
+   *  sends only `open` today; `masked` would then leave these out. Until it comes, `open` alone shows. */
+  shown?: Finding[];
   masked: { kind: string; product: string; affected: number; of: number }[];
   cannotSee: {
     filtersRead: boolean;

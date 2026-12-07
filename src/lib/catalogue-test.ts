@@ -33,9 +33,6 @@ export interface LiveEvent {
   category?: string;
   discovered?: number;
   urls?: string[];
-  /** The page's own image (its first product image or og:image), on `inspecting`, for the scan view.
-   *  Asked of spider's owner (4 Dec 2026); absent until then. */
-  image?: string;
   schema?: boolean;
   facts?: {
     visible: number;
@@ -95,9 +92,6 @@ export interface Teaser {
     products: number | null;
   }[];
   open: Finding | null;
-  /** The first three findings in full, the open one first (owner, 4 Dec 2026). Asked of road-runner, which
-   *  sends only `open` today; `masked` would then leave these out. Until it comes, `open` alone shows. */
-  shown?: Finding[];
   masked: { kind: string; product: string; affected: number; of: number }[];
   cannotSee: {
     filtersRead: boolean;
@@ -182,22 +176,6 @@ export const testStats = () =>
     requirementsTested: number;
     gapsFound: number;
   }>("/stats");
-
-/** A visitor starts a test without signing in, behind Turnstile (owner's sketch, 3 Dec 2026). */
-export const startTest = (
-  urls: string[],
-  recaptchaToken: string,
-  category?: string,
-) =>
-  call<{ id: string; status: string; reused: boolean }>("", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      urls,
-      recaptchaToken,
-      ...(category && { category }),
-    }),
-  });
 
 export const pollTest = (id: string, after: number) =>
   call<TestState>(`/${encodeURIComponent(id)}?after=${after}`);

@@ -23,7 +23,7 @@ import { SIGNIN_URL } from "@/lib/constants";
  * search, and the menu listed only the catalogue tools. Third in the panel because the Decision
  * Audit is what is sold first; these act on a live storefront once there is a reason to.
  */
-export const STOREFRONT = [
+const STOREFRONT = [
   { href: "/en/product/decision-api", key: "api", icon: "i-terminal" },
   { href: "/en/product/search", key: "search", icon: "i-user-search" },
   { href: "/en/product/recommendations", key: "recs", icon: "i-sparkles" },
@@ -37,13 +37,13 @@ export const STOREFRONT = [
 
 // The Solutions panel (2026-10-26, was "Templates"): agents first, because a decision call AI agents
 // use in any industry is the proposition now (ODIN/strategy/OPEN-SOURCE.md §0).
-export const AGENTS = [
+const AGENTS = [
   { href: "/en/agents/shopping-assistants", key: "agentShop", icon: "i-cart" },
   { href: "/en/agents/procurement", key: "agentProc", icon: "i-factory" },
   { href: "/en/agents/travel", key: "agentTravel", icon: "i-globe" },
   { href: "/en/agents/coding-agents", key: "agentCode", icon: "i-terminal" },
 ];
-export const GOALS = [
+const GOALS = [
   {
     href: "/en/use-cases/promotions-that-pay",
     key: "goalPromo",
@@ -62,12 +62,18 @@ export const GOALS = [
   },
 ];
 
-export function DesignedHeader() {
+/**
+ * `bare`: the homepage's. From `xl` it is no bar, only the theme and language controls at the top right
+ * (owner, 4 Dec 2026: "bỏ navbar ở trang home đi", then "giữ lại nút ngôn ngữ và theme"; globals.css);
+ * the sidebar holds the logo. Below `xl`, where the sidebar is hidden, it is the bar with the menu.
+ */
+export function DesignedHeader({ bare = false }: { bare?: boolean }) {
   const t = designedText("shell.designed-header");
   return (
     <header
       className="sticky top-0 z-50 border-b border-line bg-card font-display"
       data-nav
+      data-bare={bare || undefined}
     >
       <div className="frame flex h-17 items-center justify-between gap-4 lg:gap-2 xl:justify-end xl:gap-4">
         {/* From `xl`, only while the sidebar is closed (globals.css): the button that opens it again. */}

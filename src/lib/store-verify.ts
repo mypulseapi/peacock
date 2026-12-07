@@ -1,5 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 import { apiUrl } from "@/lib/site";
+import { domainOf } from "./catalogue-test";
 
 /**
  * Proving a store on the homepage: sign in with an emailed code, then verify the tested domain
@@ -10,9 +11,6 @@ import { apiUrl } from "@/lib/site";
 
 /** Seconds before a new sign-in code may be asked for. */
 export const RESEND_SECONDS = 30;
-
-/** The record's host for the domain itself, as DNS consoles write it. */
-const APEX_HOST = "@";
 
 /** A refusal: `code` is the service's own code, `status` is 0 when the request never arrived. */
 export class VerifyError extends Error {
@@ -41,9 +39,6 @@ export interface DomainRequest {
   status: RequestStatus;
   expiresAt: string;
 }
-
-/** What is left to do once the visitor is signed in. */
-export type Proof = { kind: "verified" } | { kind: "choose"; orgId: string };
 
 interface Body<T> {
   data?: T;
@@ -137,64 +132,25 @@ export async function signInWithCode(
   return second === true ? "two-factor" : "signed-in";
 }
 
-export const signOut = async () => {
-  await auth(() => authClient.signOut());
-};
-
 // ---------- the organization and the store's domain ----------
+
+/**
+ * Whether the email's domain is the store's (owner, 4 Dec 2026): the same, or one under the other, so
+ * henry@mail.shop.com owns shop.com (`domainOf` already drops `www.`). A free mailbox such as gmail.com
+ * never matches, and the store then waits for a person to verify it by hand. Only the page's choice of
+ * what to show: the portal proves the store on the server before it opens the full report.
+ */
+export function emailOwnsStore(email: string, store: string): boolean {
+  const mail = email.split("@").pop()?.trim().toLowerCase() ?? "";
+  const shop = domainOf(store) ?? "";
+  if (!mail || !shop) return false;
+  return (
+    mail === shop || mail.endsWith(`.${shop}`) || shop.endsWith(`.${mail}`)
+  );
+}
 
 /** The visitor's organization, made now if they have none; safe to call again (the portal makes the same call). */
 export const registerOrganization = () => post("/registration/organization");
-
-async function organizationId(): Promise<string> {
-  await registerOrganization();
-  const me = await get<{
-    organizations?: { id: string }[];
-    organization?: { id: string };
-  }>("/auth/me");
-  const id = me.organizations?.[0]?.id ?? me.organization?.id;
-  if (!id) throw new VerifyError("NO_ORGANIZATION", 0);
-  return id;
-}
-
-const inOrg = (orgId: string) => `orgId=${encodeURIComponent(orgId)}`;
-
-async function domainVerified(orgId: string, domain: string) {
-  const { domains = [] } = await get<{
-    domains?: { domain: string; verified: boolean }[];
-  }>(`/merchant/domains?${inOrg(orgId)}`);
-  return domains.some((d) => d.domain === domain && d.verified);
-}
-
-/** After sign-in: the organization, then the domain as verified or still to prove. */
-export async function startProof(domain: string): Promise<Proof> {
-  const orgId = await organizationId();
-  return (await domainVerified(orgId, domain))
-    ? { kind: "verified" }
-    : { kind: "choose", orgId };
-}
-
-/** Claims the domain (the same record again if it is already claimed) and returns its DNS record. */
-export async function claimDomain(
-  orgId: string,
-  domain: string,
-): Promise<DnsRecord> {
-  const { dns } = await post<{ dns: { type: string; value: string } }>(
-    "/merchant/domains",
-    { orgId, url: `https://${domain}/` },
-  );
-  return { type: dns.type, host: APEX_HOST, value: dns.value };
-}
-
-export const checkDns = (orgId: string, domain: string) =>
-  post<{ verified: boolean }>("/merchant/domains/verify", { orgId, domain });
-
-export const sendToDeveloper = (
-  orgId: string,
-  domain: string,
-  email: string,
-  testId: string,
-) => post("/merchant/domains/developer", { orgId, domain, email, testId });
 
 // ---------- the developer's page (no sign-in) ----------
 

@@ -17,8 +17,10 @@ import { IconSprite } from "@/components/designed/icon-sprite";
 import {
   DesignedFooter,
   DesignedHeader,
-  DesignedSidebar,
+  DesignedNavbar,
   DesignedSkipLink,
+  HomeSidebar,
+  HomeSwitch,
 } from "@/components/designed/shell";
 import { DesignedMotion } from "@/components/designed/motion";
 
@@ -223,15 +225,20 @@ export default async function LocaleLayout({
               <NavigationProgress />
             </Suspense>
             <DesignedSkipLink />
-            {/* From `xl`, a chat-style layout: the sidebar holds the navigation, the column the page. */}
+            {/* The homepage, from `xl`, is chat-style: its sidebar (New audit, Login), the column the page.
+                Every other page has staging's navbar and no sidebar (owner, 4 Dec 2026). */}
             <div className="xl:flex">
-              <DesignedSidebar />
-              <div className="min-w-0 flex-1">
-                <DesignedHeader />
+              <HomeSwitch home={<HomeSidebar />} site={null} />
+              <div className="relative min-w-0 flex-1">
+                <HomeSwitch
+                  home={<DesignedHeader bare />}
+                  site={<DesignedNavbar />}
+                />
                 <main id="main">{children}</main>
                 {/* B4: ordered by what this visit has not answered. Renders nothing when nothing is. */}
                 <Suspense fallback={null}></Suspense>
-                <DesignedFooter />
+                {/* No footer on the homepage (owner, 4 Dec 2026): the link grid under the bar replaces it. */}
+                <HomeSwitch home={null} site={<DesignedFooter />} />
               </div>
             </div>
             {/* Ask Pulse is switched off for now (the dev, 25 Nov 2026): put <AssistantPanel /> back here to

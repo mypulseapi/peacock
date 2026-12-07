@@ -6472,62 +6472,26 @@ html[data-js] .figure-hold *::after {
     padding-inline: 0.625rem;
   }
 
-  /* The header always has its own background and line (owner, 4 Dec 2026: "thêm background vào navbar"),
-     the sidebar's tone; the first section still runs up under it (a spacer of the header's height), except
-     under the homepage's (`data-bare`), which is no bar here: its controls float at the top right of the
-     column (owner, 4 Dec 2026). */
-  [data-nav],
-  [data-nav][data-scrolled] {
-    background-color: var(--color-surface-0);
-    border-bottom-color: var(--color-line);
-  }
-  [data-nav][data-bare],
-  [data-nav][data-bare][data-scrolled] {
-    position: absolute;
-    inset-inline: 0;
+  /* The header takes the page's own background: transparent over the first section, which runs up
+     under it (a spacer of the header's height opens it, inside its box, so its glow layers reach the
+     top too), and solid once the page scrolls (data-scrolled, HeaderScrolled). */
+  [data-nav] {
     background-color: transparent;
     border-bottom-color: transparent;
+    transition:
+      background-color 150ms,
+      border-color 150ms;
   }
-  [data-nav]:not([data-bare]) ~ #main > :nth-child(1 of :not(script, style, link, template)) {
+  [data-nav][data-scrolled] {
+    background-color: var(--color-card);
+    border-bottom-color: var(--color-line);
+  }
+  #main > :nth-child(1 of :not(script, style, link, template)) {
     margin-top: calc(-4.25rem - 1px);
     &::before {
       content: "";
       display: block;
       height: calc(4.25rem + 1px);
     }
-  }
-}
-
-/* The scan line over the page spider is looking at (scan-view.tsx, owner 4 Dec 2026). */
-.scan-line {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 56px;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in oklab, var(--color-primary) 22%, transparent) 85%,
-    var(--color-primary)
-  );
-  transform: translateY(-56px);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .scan-line {
-    animation: scanLine 1.8s linear infinite;
-  }
-  @keyframes scanLine {
-    from {
-      transform: translateY(-56px);
-    }
-    to {
-      transform: translateY(18rem);
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scan-line {
-    display: none;
   }
 }

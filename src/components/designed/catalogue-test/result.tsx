@@ -23,15 +23,14 @@ import type {
 } from "@/lib/catalogue-test";
 import { VerdictDonut } from "./verdict-donut";
 import { TestedGapsContext } from "../calculator/calculator";
-import { SignInDialog } from "./sign-in-dialog";
+import { VerifyCard } from "./verify-card";
 
 /**
  * The result as one ranked list (the designer's version C, styled "Report", owner's pick C-3, 5 Nov
  * 2026; no motion, the calculator as it was). A verdict panel tinted with the most common result,
  * then every finding in one list, most products first, each with how many products it hits and the
- * Pulse product that fixes it. The first three show in full (owner, 4 Dec 2026: `teaser.shown`, or the one
- * `open` finding until road-runner sends it); seven more blurred under one sign-in button. Then the requirements, the AI shopper test, the
- * calculator when the page passes one (it moves behind sign-in), what the test cannot see, and every
+ * Pulse product that fixes it; the first is open as proof and the rest locked behind the full audit.
+ * Then the requirements, the AI shopper test, the calculator, what the test cannot see, and every
  * Pulse product folded into one list. Nothing is drawn once per product: past 12, per-product marks
  * become a proportional bar and the laptops a grid of the sample, so 8 pages and 100 read the same.
  */
@@ -131,10 +130,8 @@ const PULSE_PRODUCTS = 10;
 /** The plan the result recommends: a light wash of the Signal gradient and the solid button. */
 const HIGHLIGHT = "api";
 
-/** Findings shown before sign-in, the open one included (owner's sketch, 3 Dec 2026). */
-const SHOWN = 3;
-/** Findings listed in all, the rest blurred under one sign-in button (owner, 4 Dec 2026). */
-const LISTED = 10;
+/** Locked findings shown as rows; the rest are counted in one line, so the list stays short. */
+const MASKED_SHOWN = 5;
 /** Up to this many, marks are drawn one per product; past it, a proportional bar. */
 const PER_UNIT = 12;
 
@@ -227,21 +224,17 @@ export function Result({
   num: (n: number) => string;
   id: string;
   locale: string;
-  /** The calculator, when the page shows it here; signed out it does not (owner's sketch, 3 Dec 2026). */
-  calculator?: ReactNode;
+  calculator: ReactNode;
   /** The category tested, in the page's language. */
   category: string | null;
   onReset: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  // The findings shown in full, by place in the list; only the first starts open, each opens and closes
-  // on its own (owner, 4 Dec 2026).
-  const [opened, setOpened] = useState<number[]>([0]);
-  const toggle = (n: number) =>
-    setOpened((o) => (o.includes(n) ? o.filter((x) => x !== n) : [...o, n]));
-  const shown = useMemo(
-    () => teaser.shown ?? (teaser.open ? [teaser.open] : []),
-    [teaser.shown, teaser.open],
+  const [expanded, setExpanded] = useState(true);
+  const open = teaser.open;
+  const title = useMemo(
+    () => (open ? findingTitle(open, t, num) : ""),
+    [open, t, num],
   );
   const href = (path: string) => path.replace(/^\/en(?=\/|$)/, `/${locale}`);
   const signup = (plan: string) =>
@@ -266,32 +259,7 @@ export function Result({
   const top = [...ORDER].reverse().sort((a, b) => count[b] - count[a])[0];
   const tested = teaser.products;
   const sampled = Math.max(state.progress.of, tested);
-  const findings = shown.length + teaser.masked.length;
-  // The sign-in for the full report, a modal on the current flow (owner, 4 Dec 2026).
-  const signIn = (
-    <SignInDialog t={t} testId={id} domain={state.domain} locale={locale} />
-  );
-  const shownMasked = Math.max(0, SHOWN - shown.length);
-  const blurred = teaser.masked.slice(shownMasked, LISTED - shown.length);
-  // One finding withheld by spider, as a row: its count and product, a bar where its text would be.
-  const maskedRow = (m: (typeof teaser.masked)[number], i: number) => (
-    // The finding's text is withheld by spider; a bar stands where it would be.
-    <li
-      key={i}
-      className={`grid min-h-23 grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 max-md:px-5 ${rowGrid}`}
-    >
-      <span className="max-md:row-start-2">{affected(m.affected, m.of)}</span>
-      <span
-        aria-hidden="true"
-        className="block h-3 rounded bg-surface-1 blur-[1px] max-md:row-start-1"
-      />
-      <span className="max-md:row-start-3">{fixedBy(m.product)}</span>
-      <Lock
-        aria-label={t("inFullAudit")}
-        className="size-4 text-muted max-md:col-start-2 max-md:row-start-1"
-      />
-    </li>
-  );
+  const findings = (open ? 1 : 0) + teaser.masked.length;
   const tiles = [
     {
       label: t("tileProducts"),
@@ -482,134 +450,142 @@ export function Result({
               <span />
             </div>
             <ul className="divide-y divide-line">
-              {shown.map((open, n) => {
-                const expanded = opened.includes(n);
-                return (
-                  <li
-                    key={n}
-                    className={
-                      expanded
-                        ? "bg-[color-mix(in_oklab,var(--color-primary)_3%,var(--color-card))]"
-                        : undefined
-                    }
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      aria-controls={`finding-${n}`}
-                      onClick={() => toggle(n)}
-                      className={`grid min-h-23 w-full cursor-pointer grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 text-left hover:bg-surface-1/60 max-md:px-5 ${rowGrid}`}
-                    >
-                      <span className="max-md:row-start-2">
-                        {affected(open.affected, open.of)}
-                      </span>
-                      <span className="text-[17px] font-medium text-pretty text-ink max-md:row-start-1">
-                        {open.requirements?.[0]
-                          ? t(`req_${open.requirements[0]}`)
-                          : open.title}
-                      </span>
-                      <span className="max-md:row-start-3">
-                        {fixedBy(open.product)}
-                      </span>
-                      <ChevronDown
-                        aria-hidden
-                        className={`size-4 text-muted max-md:col-start-2 max-md:row-start-1 ${expanded ? "rotate-180" : ""}`}
-                      />
-                    </button>
-                    <div
-                      id={`finding-${n}`}
-                      hidden={!expanded}
-                      className="px-6 pt-1 pb-8 max-md:px-5 max-md:pb-6"
-                    >
-                      <p className="mb-4 max-w-[62ch] text-[15px] text-pretty text-muted">
-                        {findingTitle(open, t, num)}
-                      </p>
-                      <ul className="grid gap-5">
-                        {open.examples.map((e) => (
-                          <li
-                            key={e.url}
-                            className="border-t border-line pt-4 first:border-t-0 first:pt-0"
-                          >
-                            <a
-                              href={e.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-medium text-primary underline-offset-4 hover:underline"
-                            >
-                              {e.title || e.url}
-                            </a>
-                            <ul className="mt-2.5 grid gap-2.5">
-                              {e.facts.map((f) => {
-                                const fix = REPAIR[f.state];
-                                return (
-                                  <li
-                                    key={f.fact}
-                                    className="grid grid-cols-[120px_auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-[15px] max-md:grid-cols-[auto_minmax(0,1fr)]"
-                                  >
-                                    <span className="text-muted max-md:col-span-2">
-                                      {t(`fact_${slug(f.fact)}`)}
-                                    </span>
-                                    <span
-                                      className={`badge w-fit font-medium ${FACT_PILL[f.state] ?? "border-line text-muted"}`}
-                                    >
-                                      {f.state === "conflicting" && "! "}
-                                      {t(`state_${f.state}`)}
-                                    </span>
-                                    <span className="font-mono text-xs text-muted max-md:col-span-2">
-                                      {f.value
-                                        ? `“${f.value.slice(0, 80)}”`
-                                        : f.found
-                                          ? t("pageSays", { v: f.found })
-                                          : ""}
-                                    </span>
-                                    {fix && (
-                                      <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-primary-line bg-primary-tint px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-primary-hover max-md:col-span-2">
-                                        <span className="font-medium text-muted">
-                                          {t("repairLabel")}
-                                        </span>
-                                        <ArrowRight
-                                          aria-hidden
-                                          className="size-3"
-                                        />
-                                        {t(`repair_${fix}`)}
-                                      </span>
-                                    )}
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </li>
-                        ))}
-                      </ul>
-                      {n === shown.length - 1 && (
-                        <p className="mt-4 text-sm text-muted">
-                          {t("openCheck")}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-              {teaser.masked.slice(0, shownMasked).map(maskedRow)}
-            </ul>
-            {/* The rest up to ten, blurred whole, under one button to the sign-in below (owner's sketch). */}
-            {blurred.length > 0 && (
-              <div className="relative border-t border-line">
-                <ul
-                  aria-hidden="true"
-                  className="pointer-events-none divide-y divide-line blur-[3px] select-none"
+              {open && (
+                <li
+                  className={
+                    expanded
+                      ? "bg-[color-mix(in_oklab,var(--color-primary)_3%,var(--color-card))]"
+                      : undefined
+                  }
                 >
-                  {blurred.map(maskedRow)}
-                </ul>
-                <div className="absolute inset-0 grid place-items-center bg-card/40">
-                  {signIn}
-                </div>
-              </div>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls="open-finding"
+                    onClick={() => setExpanded((e) => !e)}
+                    className={`grid min-h-23 w-full cursor-pointer grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 text-left hover:bg-surface-1/60 max-md:px-5 ${rowGrid}`}
+                  >
+                    <span className="max-md:row-start-2">
+                      {affected(open.affected, open.of)}
+                    </span>
+                    <span className="text-[17px] font-medium text-pretty text-ink max-md:row-start-1">
+                      {open.requirements?.[0]
+                        ? t(`req_${open.requirements[0]}`)
+                        : open.title}
+                    </span>
+                    <span className="max-md:row-start-3">
+                      {fixedBy(open.product)}
+                    </span>
+                    <ChevronDown
+                      aria-hidden
+                      className={`size-4 text-muted max-md:col-start-2 max-md:row-start-1 ${expanded ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  <div
+                    id="open-finding"
+                    hidden={!expanded}
+                    className="px-6 pt-1 pb-8 max-md:px-5 max-md:pb-6"
+                  >
+                    <p className="mb-4 max-w-[62ch] text-[15px] text-pretty text-muted">
+                      {title}
+                    </p>
+                    <ul className="grid gap-5">
+                      {open.examples.map((e) => (
+                        <li
+                          key={e.url}
+                          className="border-t border-line pt-4 first:border-t-0 first:pt-0"
+                        >
+                          <a
+                            href={e.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-primary underline-offset-4 hover:underline"
+                          >
+                            {e.title || e.url}
+                          </a>
+                          <ul className="mt-2.5 grid gap-2.5">
+                            {e.facts.map((f) => {
+                              const fix = REPAIR[f.state];
+                              return (
+                                <li
+                                  key={f.fact}
+                                  className="grid grid-cols-[120px_auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-[15px] max-md:grid-cols-[auto_minmax(0,1fr)]"
+                                >
+                                  <span className="text-muted max-md:col-span-2">
+                                    {t(`fact_${slug(f.fact)}`)}
+                                  </span>
+                                  <span
+                                    className={`badge w-fit font-medium ${FACT_PILL[f.state] ?? "border-line text-muted"}`}
+                                  >
+                                    {f.state === "conflicting" && "! "}
+                                    {t(`state_${f.state}`)}
+                                  </span>
+                                  <span className="font-mono text-xs text-muted max-md:col-span-2">
+                                    {f.value
+                                      ? `“${f.value.slice(0, 80)}”`
+                                      : f.found
+                                        ? t("pageSays", { v: f.found })
+                                        : ""}
+                                  </span>
+                                  {fix && (
+                                    <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-primary-line bg-primary-tint px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-primary-hover max-md:col-span-2">
+                                      <span className="font-medium text-muted">
+                                        {t("repairLabel")}
+                                      </span>
+                                      <ArrowRight
+                                        aria-hidden
+                                        className="size-3"
+                                      />
+                                      {t(`repair_${fix}`)}
+                                    </span>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-4 text-sm text-muted">{t("openCheck")}</p>
+                  </div>
+                </li>
+              )}
+              {teaser.masked.slice(0, MASKED_SHOWN).map((m, i) => (
+                // The finding's text is withheld by spider; a bar stands where it would be.
+                <li
+                  key={i}
+                  className={`grid min-h-23 grid-cols-[minmax(0,1fr)_24px] items-center gap-2 px-6 py-4.5 max-md:px-5 ${rowGrid}`}
+                >
+                  <span className="max-md:row-start-2">
+                    {affected(m.affected, m.of)}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="block h-3 rounded bg-surface-1 blur-[1px] max-md:row-start-1"
+                  />
+                  <span className="max-md:row-start-3">
+                    {fixedBy(m.product)}
+                  </span>
+                  <Lock
+                    aria-label={t("inFullAudit")}
+                    className="size-4 text-muted max-md:col-start-2 max-md:row-start-1"
+                  />
+                </li>
+              ))}
+            </ul>
+            {teaser.masked.length > MASKED_SHOWN && (
+              <p className="border-t border-line px-6 py-3 text-sm text-muted max-md:px-5">
+                {t("maskedMore", { n: teaser.masked.length - MASKED_SHOWN })}
+              </p>
             )}
-            {/* Nothing blurred, something still withheld: the same button under the list. */}
-            {blurred.length === 0 && teaser.masked.length > 0 && (
-              <div className="grid place-items-center border-t border-line px-6 py-6">
-                {signIn}
+            {teaser.masked.length > 0 && (
+              <div className="border-t border-primary-line bg-primary-tint px-6 py-7 max-md:px-5">
+                <VerifyCard
+                  t={t}
+                  domain={state.domain}
+                  testId={id}
+                  contactHref={href("/en/contact")}
+                />
               </div>
             )}
           </div>
@@ -684,29 +660,27 @@ export function Result({
         </div>
       </section>
 
-      {calculator && (
-        <section aria-labelledby="money-title">
-          <h3 id="money-title" className={h3}>
-            {t("moneyTitle")}
-          </h3>
-          <p className="mt-1 text-[15px] text-pretty text-muted">
-            {t("moneyLede", {
-              n: num(teaser.tiles.productsToFix),
-              of: num(teaser.tiles.productsTested),
-            })}
-          </p>
-          {/* The calculator's step 5 shows this run's gaps, and leads back to the findings above. */}
-          <TestedGapsContext
-            value={{
-              toFix: teaser.tiles.productsToFix,
-              tested: teaser.tiles.productsTested,
-              findingsId: findings > 0 ? "findings" : null,
-            }}
-          >
-            <div className="mt-4">{calculator}</div>
-          </TestedGapsContext>
-        </section>
-      )}
+      <section aria-labelledby="money-title">
+        <h3 id="money-title" className={h3}>
+          {t("moneyTitle")}
+        </h3>
+        <p className="mt-1 text-[15px] text-pretty text-muted">
+          {t("moneyLede", {
+            n: num(teaser.tiles.productsToFix),
+            of: num(teaser.tiles.productsTested),
+          })}
+        </p>
+        {/* The calculator's step 5 shows this run's gaps, and leads back to the findings above. */}
+        <TestedGapsContext
+          value={{
+            toFix: teaser.tiles.productsToFix,
+            tested: teaser.tiles.productsTested,
+            findingsId: findings > 0 ? "findings" : null,
+          }}
+        >
+          <div className="mt-4">{calculator}</div>
+        </TestedGapsContext>
+      </section>
 
       <section aria-labelledby="cannot-title">
         <h3 id="cannot-title" className={h3}>

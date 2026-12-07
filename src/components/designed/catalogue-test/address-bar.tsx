@@ -21,11 +21,12 @@ import { CategoryField } from "./category-field";
  *
  * One address stays plain text. More pages go into the same field, pasted (one or many, split on spaces,
  * commas or new lines) or typed (Space or a comma starts the next; with tags, Enter adds), and from two
- * pages on each is a tag (`page-tag`) with an x. The live form's rules hold: up to the service's `maxUrls` pages, all on the
+ * pages on each is a tag (`page-tag`) with an x. The live form's rules hold: up to 20 pages, all on the
  * first page's store, and the same page only once. A key hint tells a typist what Space or Enter does,
  * after a pause so it does not flicker on half an address.
  */
 
+const MAX = 20;
 const SEP = /[\s,;]+/;
 
 const bare = (v: string) => v.trim().replace(/^https?:\/\//i, "");
@@ -60,7 +61,6 @@ export function AddressBar({
   groups,
   labels,
   locale,
-  max,
   onCategory,
   onPages,
   leaving,
@@ -77,9 +77,6 @@ export function AddressBar({
   /** Labels from the service, both languages; a key without one falls back to the messages. */
   labels: Record<string, { en: string; vi: string }>;
   locale: string;
-  /** Pages one test may read: the service's `maxUrls`. The backend holds the page and product caps; the
-   *  bar only shows them (owner, 4 Dec 2026). */
-  max: number;
   onCategory: (c: string) => void;
   /** The pages to test, and whether they can be sent as they are. */
   onPages: (pages: string[], ok: boolean) => void;
@@ -166,7 +163,7 @@ export function AddressBar({
         add.push(p);
       }
     }
-    add.splice(max - tags.length);
+    add.splice(MAX - tags.length);
     const next = [...tags, ...add];
     setDelays((d) => ({
       ...d,
@@ -264,7 +261,7 @@ export function AddressBar({
     : tags.length && typedPage && domainOf(typedPage) !== domain
       ? t("otherStore")
       : null;
-  const showHint = !!typedPage && paused && focused && tags.length < max;
+  const showHint = !!typedPage && paused && focused && tags.length < MAX;
 
   return (
     <div>
@@ -343,9 +340,9 @@ export function AddressBar({
               autoComplete="url"
               value={text}
               placeholder={
-                tags.length && tags.length < max ? `${domain}/...` : undefined
+                tags.length && tags.length < MAX ? `${domain}/...` : undefined
               }
-              readOnly={tags.length >= max}
+              readOnly={tags.length >= MAX}
               onChange={(e) => change(e.target.value)}
               onPaste={paste}
               onKeyDown={key}
@@ -438,7 +435,7 @@ export function AddressBar({
                   {part}
                 </span>
               ))}
-            {pages.length >= max && ` · ${t("maxPages", { n: max })}`}
+            {pages.length >= MAX && ` · ${t("maxPages")}`}
           </>
         )}
       </p>

@@ -408,72 +408,7 @@
       "description": "We are a small team measuring whether product catalogues can support the decisions buyers are trying to make. The open roles, and how we actually work.",
       "ogTitle": "Careers at Pulse: build the future of e-commerce",
       "ogDescription": "We are a small team measuring whether product catalogues can support the decisions buyers are trying to make. The open roles, and how we actually work."
-    },
-    "badge": "We’re Hiring",
-    "title": "Build the Future of",
-    "titleHighlight": "E-commerce",
-    "description": "Join a team of passionate engineers, designers, and business minds working to transform how online stores understand their customers.",
-    "benefits": {
-      "title": "Why Join Pulse?",
-      "description": "We’re building something special -technology that respects user privacy while delivering exceptional results. Here’s what we offer:",
-      "remote": {
-        "title": "Remote-First",
-        "description": "Work from anywhere in India or Vietnam. We’re a distributed team across Asia."
-      },
-      "health": {
-        "title": "Health & Wellness",
-        "description": "Comprehensive health coverage for you and your family."
-      },
-      "pto": {
-        "title": "Flexible PTO",
-        "description": "Take the time you need. We trust you to manage your own schedule."
-      },
-      "learning": {
-        "title": "Learning Budget",
-        "description": "Annual budget for courses, conferences, and professional development."
-      },
-      "tech": {
-        "title": "Latest Tech",
-        "description": "Top-of-the-line equipment and tools to do your best work."
-      },
-      "growth": {
-        "title": "Growth Opportunities",
-        "description": "Join an early-stage startup with huge potential for career growth."
-      }
-    },
-    "culture": {
-      "title": "Our Culture",
-      "description": "We believe the best work happens when talented people have autonomy, clear goals, and the support they need to succeed. We’re not about endless meetings or micromanagement.",
-      "async": "Async-first communication",
-      "focus": "Focus time protected",
-      "results": "Results over hours",
-      "transparent": "Transparent decision-making",
-      "stats": {
-        "teamMembers": "Team Members",
-        "countries": "Countries",
-        "stage": "Stage",
-        "founded": "Founded"
-      }
-    },
-    "positions": {
-      "title": "Open Positions",
-      "noMatch": "Don’t see a perfect fit? Email us at",
-      "apply": "Apply Now"
-    },
-    "cta": {
-      "title": "Don’t See Your Role?",
-      "description": "We’re always interested in meeting exceptional people. Send us your resume and tell us how you’d contribute to Pulse.",
-      "button": "Get in Touch"
-    },
-    "heroAlt": "A team around a table with laptops, working through something together.",
-    "jobMetaLead": "{title} at Pulse. {type}, {location}.",
-    "jobOgTitle": "{title} | Careers at Pulse",
-    "notFound": "Position Not Found",
-    "allPositions": "All Positions",
-    "aboutRole": "About This Role",
-    "whatYouDo": "What You’ll Do",
-    "lookingFor": "What We’re Looking For",
-    "niceToHave": "Nice to Have"
+    }
   },
   "blog": {
     "meta": {
@@ -1267,29 +1202,5 @@
       "title": "Why Pulse: a reproducible measurement method",
       "description": "How a decision-information gap is measured, how it differs from engagement-ranked tooling, and exactly where the measurement stops being reliable."
     }
-  },
-  "jobForm": {
-    "applyHeading": "Apply for This Position",
-    "namePlaceholder": "Jane Smith",
-    "emailPlaceholder": "jane@example.com",
-    "phoneLabel": "Phone Number",
-    "phonePlaceholder": "+84 912 345 678",
-    "linkedinLabel": "LinkedIn Profile",
-    "linkedinPlaceholder": "https://linkedin.com/in/janesmith",
-    "uploadPrompt": "Click to upload or drag and drop",
-    "uploadHint": "PDF or Word document (max {mb}MB)",
-    "coverLetterLabel": "Cover Letter / Why You're Interested",
-    "coverLetterPlaceholder": "Tell us why you're excited about this role and what makes you a great fit...",
-    "submitting": "Submitting...",
-    "submitApplication": "Submit Application",
-    "consentLead": "By submitting, you agree to our",
-    "privacyPolicy": "Privacy Policy",
-    "consentTail": ". We'll only use your information for this application.",
-    "errFixAbove": "Please fix the errors above",
-    "errResumeRequired": "Resume is required",
-    "errResumeUpload": "Please upload your resume",
-    "errResumeType": "Please upload a PDF or Word document",
-    "errVerification": "Please complete the verification below.",
-    "errSubmitFailed": "Failed to submit application. Please try again."
   }
 }

@@ -14,7 +14,7 @@ import {
   Tag,
   TrendingUp,
 } from "lucide-react";
-import { SIGNUP_URL } from "@/lib/constants";
+import { APP_PATHS, appUrl } from "@/lib/site";
 import type {
   Finding,
   RequirementResult,
@@ -23,7 +23,7 @@ import type {
 } from "@/lib/catalogue-test";
 import { VerdictDonut } from "./verdict-donut";
 import { TestedGapsContext } from "../calculator/calculator";
-import { SignInDialog } from "./sign-in-dialog";
+import { SignInLink } from "./sign-in-link";
 
 /**
  * The result as one ranked list (the designer's version C, styled "Report", owner's pick C-3, 5 Nov
@@ -245,7 +245,10 @@ export function Result({
   );
   const href = (path: string) => path.replace(/^\/en(?=\/|$)/, `/${locale}`);
   const signup = (plan: string) =>
-    `${SIGNUP_URL}${SIGNUP_URL.includes("?") ? "&" : "?"}plan=${plan}`;
+    appUrl(
+      `${APP_PATHS.signUp}${APP_PATHS.signUp.includes("?") ? "&" : "?"}plan=${plan}`,
+      locale,
+    );
   const fixesOf = (name?: string) =>
     teaser.byProduct.find((p) => p.product === name);
   const productFor = (name?: string) =>
@@ -267,9 +270,9 @@ export function Result({
   const tested = teaser.products;
   const sampled = Math.max(state.progress.of, tested);
   const findings = shown.length + teaser.masked.length;
-  // The sign-in for the full report, a modal on the current flow (owner, 4 Dec 2026).
+  // The sign-in for the full report, a link to the portal's sign-in page (owner, 8 Dec 2026).
   const signIn = (
-    <SignInDialog t={t} testId={id} domain={state.domain} locale={locale} />
+    <SignInLink t={t} testId={id} domain={state.domain} locale={locale} />
   );
   const shownMasked = Math.max(0, SHOWN - shown.length);
   const blurred = teaser.masked.slice(shownMasked, LISTED - shown.length);

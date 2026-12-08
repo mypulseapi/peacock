@@ -16,7 +16,7 @@ import { designedHref, designedText } from "../t";
 import Image from "next/image";
 
 import Link from "next/link";
-import { SIGNIN_URL } from "@/lib/constants";
+import { APP_PATHS, appUrl } from "@/lib/site";
 
 /**
  * The storefront products, added 2026-10-25: Pulse personalises, tracks the visit and ranks
@@ -424,7 +424,7 @@ export function DesignedHeader({ bare = false }: { bare?: boolean }) {
             <div className="grid gap-3 border-t border-line bg-card px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8">
               <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
                 <a
-                  href={SIGNIN_URL}
+                  href={appUrl(APP_PATHS.signIn, renderLocale())}
                   className="btn-secondary rounded-control text-nav"
                 >
                   {t("64")}

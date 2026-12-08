@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/cdn";
 import { designedHref, designedText } from "../t";
-import { SIGNIN_URL } from "@/lib/constants";
+import { APP_PATHS, appUrl } from "@/lib/site";
+import { renderLocale } from "@/i18n/render-locale";
 import { SidebarToggle } from "./sidebar-link";
 
 /** The sidebar's logo row; closed to the rail, the mark stands in for the logo. */
@@ -65,6 +66,7 @@ const row =
  */
 export function HomeSidebar() {
   const h = designedText("catalogueTest.page");
+  const signIn = appUrl(APP_PATHS.signIn, renderLocale());
   return (
     <aside
       aria-label="Main"
@@ -92,12 +94,12 @@ export function HomeSidebar() {
             {h("sideCardTitle")}
           </p>
           <p className="text-sm leading-snug text-muted">{h("sideCardBody")}</p>
-          <a href={SIGNIN_URL} className="btn-primary mt-2 w-full">
+          <a href={signIn} className="btn-primary mt-2 w-full">
             {h("sideLogin")}
           </a>
         </div>
         <a
-          href={SIGNIN_URL}
+          href={signIn}
           title={h("sideLogin")}
           data-side-item
           data-rail-only

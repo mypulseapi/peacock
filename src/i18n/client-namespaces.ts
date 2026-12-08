@@ -17,7 +17,6 @@
  */
 export const CLIENT_NAMESPACES = [
   "blog",
-  "careers",
   "common",
   "configurator",
   "contact",
@@ -25,7 +24,6 @@ export const CLIENT_NAMESPACES = [
   "gdpr",
   "industryShell",
   "intentPanel",
-  "jobForm",
   "nextBest",
   "privacy",
   "status",

@@ -53,6 +53,7 @@ export function SignInDialog({
   // Two-factor sign-in is the portal's: it signs in there and comes back to this report.
   const portalSignIn = appUrl(
     `${APP_PATHS.signIn}?redirect=${encodeURIComponent(report)}`,
+    locale,
   );
 
   // Signed in, or just now: the organization the portal needs, then the portal itself, when the
@@ -65,7 +66,7 @@ export function SignInDialog({
       return setStep({ at: "failed", email });
     }
     if (!emailOwnsStore(email, domain)) return setStep({ at: "manual", email });
-    window.location.assign(appUrl(report));
+    window.location.assign(appUrl(report, locale));
   };
 
   const show = () => {

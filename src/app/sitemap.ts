@@ -218,8 +218,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // The career pages are not listed. They stay live, and /careers and each /careers/<id>
-  // are still linked from the site; only the sitemap leaves them out (owner, 2026-12-04).
+  // /careers is not listed (owner, 2026-12-04). It stays live and linked from the footer, and
+  // says there are no open positions; the job postings under /careers/<id> were removed on
+  // 2026-12-08.
 
   return sitemapEntries;
 }

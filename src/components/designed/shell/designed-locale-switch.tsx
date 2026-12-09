@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import { LOCALES, isLocale } from "@/i18n/locales";
 
@@ -29,6 +29,12 @@ export function DesignedLocaleMenu({
   const [, first = ""] = pathname.split("/");
   const hrefFor = (code: string) =>
     isLocale(first) ? pathname.replace(/^\/[^/]+/, `/${code}`) : `/${code}`;
+  // The page's query and hash go along, read when the link is used: the Test My Catalogue run lives
+  // in `?id=`, set by `history.replaceState` after this rendered, and a switch without it lost the run
+  // and its result (owner, 9 Dec 2026).
+  const carry = (e: MouseEvent<HTMLAnchorElement>, code: string) => {
+    e.currentTarget.href = `${hrefFor(code)}${location.search}${location.hash}`;
+  };
   const ordered = [...LOCALES].reverse(); // VI, EN
   const now = ordered.find((l) => l.code === current) ?? ordered[0];
   // `<details>` does not close on its own when the visitor clicks elsewhere or presses Escape.
@@ -80,6 +86,8 @@ export function DesignedLocaleMenu({
             <a
               href={hrefFor(l.code)}
               hrefLang={l.tag}
+              onClick={(e) => carry(e, l.code)}
+              onAuxClick={(e) => carry(e, l.code)}
               lang={l.tag}
               aria-current={l.code === current ? "true" : undefined}
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 ease-out-soft hover:bg-surface-1"

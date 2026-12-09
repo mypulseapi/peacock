@@ -1,16 +1,28 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import type { PipelinePage } from "./run-pipeline";
 
 type T = (k: string, v?: Record<string, string | number>) => string;
 
 /**
- * What spider is looking at while the test runs (owner, 4 Dec 2026; the guest-login-flow mockup in
- * pulse/design): finding pages shows the store's home page under a scan line, and the pages found listed
- * below it as they come; reading pages shows the page being read now. The page image is spider's
- * (`image` on the live event, asked of spider's owner); until it sends one, a plain frame stands in.
- * Only the scan line moves, and not with reduced motion.
+ * What spider is doing while the test runs (owner, 4 Dec 2026; the guest-login-flow mockup in
+ * pulse/design), as one list the full width of the card: finding pages lists the pages found as they
+ * come; reading pages lists the pages to read, the one being read now marked and kept in view, the
+ * ones read dimmed. The browser frame that showed the page under a scan line is gone until spider
+ * sends real page screenshots (owner, 9 Dec 2026: "bỏ khung trình duyệt ... khi nào suman update thì
+ * mới thêm lại"); it is in this file's git history, with the `.scan-line` style still in globals.css.
  */
+/** The scheme and host of an address, or nothing when it does not parse. */
+const origin = (url: string) => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return "";
+  }
+};
+
 export function ScanView({
   t,
   status,
@@ -25,13 +37,25 @@ export function ScanView({
   pages: PipelinePage[];
   now: string | null;
 }) {
-  if (status !== "inspecting" && status !== "discovering") return null;
+  const list = useRef<HTMLOListElement>(null);
   // Until spider names the first page it reads, the pages found stay on screen.
   const at =
     status === "inspecting" ? pages.findIndex((p) => p.url === now) : -1;
   const reading = at >= 0;
-  const page = reading ? pages[at] : undefined;
-  const url = page?.url ?? `https://${domain}/`;
+  // The page being read stays in the list's view; only the list scrolls, never the page.
+  useEffect(() => {
+    const ol = list.current;
+    const li = reading ? ol?.children[at] : undefined;
+    if (ol && li instanceof HTMLElement)
+      ol.scrollTop = li.offsetTop - (ol.clientHeight - li.offsetHeight) / 2;
+  }, [reading, at]);
+  if (status !== "inspecting" && status !== "discovering") return null;
+  const tone = (p: PipelinePage, i: number) =>
+    i === at
+      ? "font-semibold text-primary"
+      : reading && (p.state === "done" || p.state === "skipped")
+        ? "text-muted"
+        : "text-ink";
   return (
     <section
       aria-live="polite"
@@ -42,63 +66,34 @@ export function ScanView({
           ? t("scanReading", { n: at + 1, of: pages.length })
           : t("scanFinding", { domain })}
       </p>
-      <div className="mt-3 max-w-180 overflow-hidden rounded-lg border border-line">
-        <div className="flex min-w-0 items-center gap-1.5 border-b border-line bg-surface-1 px-3 py-2">
-          <i aria-hidden className="size-2 shrink-0 rounded-full bg-line" />
-          <i aria-hidden className="size-2 shrink-0 rounded-full bg-line" />
-          <i aria-hidden className="size-2 shrink-0 rounded-full bg-line" />
-          <span className="ml-2 min-w-0 truncate font-mono text-xs text-muted">
-            {url}
-          </span>
-        </div>
-        <div className="relative h-72 overflow-hidden bg-surface-1 max-md:h-56">
-          {page?.image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- the store's own image, any host
-            <img
-              src={page.image}
-              alt=""
-              referrerPolicy="no-referrer"
-              data-media-ready
-              className="size-full object-contain"
-            />
-          ) : (
-            <div aria-hidden className="grid h-full gap-3 p-4">
-              {reading ? (
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="rounded-md bg-line/60" />
-                  <div className="grid content-start gap-3">
-                    <span className="text-sm font-semibold text-ink">
-                      {page?.title}
-                    </span>
-                    <i className="h-2 rounded bg-line" />
-                    <i className="h-2 rounded bg-line" />
-                    <i className="h-2 w-3/5 rounded bg-line" />
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <i className="h-14 rounded-md bg-line/60" />
-                  <div className="grid grid-cols-3 gap-3">
-                    {[0, 1, 2, 3, 4, 5].map((n) => (
-                      <i key={n} className="h-16 rounded-md bg-line/60" />
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-          <span aria-hidden className="scan-line" />
-        </div>
-      </div>
-      {!reading && pages.length > 0 && (
+      {pages.length > 0 && (
         <>
-          <p className="mt-4 text-sm font-semibold text-ink">
-            {t("scanRoutes", { n: pages.length })}
-          </p>
-          <ol className="mt-2 grid max-h-56 list-decimal gap-1 overflow-auto pl-10 font-mono text-xs text-ink">
-            {pages.map((p) => (
-              <li key={p.url} className="break-all">
-                {p.url}
+          {!reading && (
+            <p className="mt-4 text-sm font-semibold text-ink">
+              {t("scanRoutes", { n: pages.length })}
+            </p>
+          )}
+          <ol
+            ref={list}
+            className="relative mt-2 grid max-h-80 content-start gap-1 overflow-auto font-mono text-xs"
+          >
+            {pages.map((p, i) => (
+              <li
+                key={p.url}
+                aria-current={i === at ? "step" : undefined}
+                className={`flex min-w-0 gap-2 ${tone(p, i)}`}
+              >
+                <span
+                  className="shrink-0 text-right tabular-nums text-muted"
+                  style={{ width: `${String(pages.length).length + 1}ch` }}
+                >
+                  {i + 1}.
+                </span>
+                <span className="min-w-0 break-all" title={p.url}>
+                  {/* A phone drops the store's address, named in the line above, so a row fits one line. */}
+                  <span className="max-md:hidden">{origin(p.url)}</span>
+                  {p.url.slice(origin(p.url).length)}
+                </span>
               </li>
             ))}
           </ol>

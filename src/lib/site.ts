@@ -107,9 +107,16 @@ export const SDK_SRC = `${SITE.cdn}${process.env.NEXT_PUBLIC_SDK_PATH || "/sdk/v
 export const url = (path = "/") =>
   `${SITE.www}${path.startsWith("/") ? path : `/${path}`}`;
 
-/** Absolute URL on the dashboard. `appUrl(APP_PATHS.apiKey)` is the API key screen. */
-export const appUrl = (path = "/") =>
-  `${SITE.app}${path.startsWith("/") ? path : `/${path}`}`;
+/**
+ * Absolute URL on the dashboard. `appUrl(APP_PATHS.apiKey)` is the API key screen. With a locale the
+ * link carries `?lang=`, which the portal keeps as its language (REQ-GUEST-AUDIT, 8 Dec 2026), so a
+ * visitor on /vi does not land on an English portal.
+ */
+export const appUrl = (path = "/", locale?: string) => {
+  const target = `${SITE.app}${path.startsWith("/") ? path : `/${path}`}`;
+  if (!locale) return target;
+  return `${target}${target.includes("?") ? "&" : "?"}lang=${encodeURIComponent(locale)}`;
+};
 
 /** Absolute URL in the developer handbook. */
 export const docsUrl = (path = "/") =>

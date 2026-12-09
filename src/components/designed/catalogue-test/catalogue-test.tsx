@@ -40,6 +40,9 @@ import {
  */
 export type Labels = Record<string, string>;
 
+/** A test in one of these states has stopped: its clock stops at its last event. */
+const OVER = ["done", "failed", "blocked"];
+
 const reducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -198,7 +201,10 @@ export function CatalogueTest({
           started.current = s.events[0].at;
           setStartedAt(started.current);
         }
-        if (started.current !== null) setElapsed(Date.now() - started.current);
+        // A finished test (a reused one too) shows how long it ran, not how long ago it started.
+        const last = s.events[s.events.length - 1]?.at;
+        const end = OVER.includes(s.status) && last ? last : Date.now();
+        if (started.current !== null) setElapsed(end - started.current);
         const gap =
           s.nextPollMs && !reducedMotion()
             ? s.nextPollMs / Math.max(1, s.events.length)
@@ -230,7 +236,7 @@ export function CatalogueTest({
   // The clock ticks every second while the test runs, not only when a poll lands (owner, 6 Nov 2026).
   const live =
     startedAt !== null &&
-    !["done", "failed", "blocked"].includes(state?.status ?? "");
+    !OVER.includes(state?.status ?? "");
   useEffect(() => {
     if (!live) return;
     const h = window.setInterval(

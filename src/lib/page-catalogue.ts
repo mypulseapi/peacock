@@ -397,13 +397,6 @@ export const PAGE_CATALOGUE: readonly PageItem[] = [
     depth: "explainer",
     decides: ["who-are-they"],
   },
-  {
-    route: "/careers/[id]",
-    audience: "candidate",
-    area: "none",
-    depth: "transactional",
-    decides: ["who-are-they"],
-  },
 
   // Legal and trust
   {

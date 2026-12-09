@@ -1,4 +1,3 @@
-import { resumeValidation } from "@/lib/validations/careers";
 import { apiUrl } from "@/lib/site";
 
 /**
@@ -37,7 +36,7 @@ export interface FormResult {
 const GENERIC = "Something went wrong. Please try again.";
 
 /**
- * `name` is the endpoint segment: "contact", "newsletter" or "careers".
+ * `name` is the endpoint segment: "contact" or "newsletter".
  *
  * A plain object is sent as JSON; FormData is sent as multipart. The content-type is set by hand
  * only for JSON, because FormData generates its own with the boundary the file part is delimited
@@ -58,16 +57,6 @@ export async function postForm(
   } catch {
     // Network failure, DNS, or a CORS rejection. The browser does not say which.
     return { ok: false, status: 0, data: { error: "Service temporarily unavailable. Please try again." } };
-  }
-
-  // Only the careers form uploads anything, so this is always really about the resume. The gateway
-  // refuses an oversized body before cerberus sees it and answers in its own words.
-  if (response.status === 413) {
-    return {
-      ok: false,
-      status: 413,
-      data: { error: `Resume file size must be less than ${resumeValidation.maxSizeMB}MB` },
-    };
   }
 
   const text = await response.text();

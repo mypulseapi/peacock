@@ -1,5 +1,5 @@
 import { RedirectToSignIn, redirectMetadata } from "../RedirectToSignIn";
-import { SIGNUP_URL } from "@/lib/constants";
+import { APP_PATHS, appUrl } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -11,7 +11,11 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 export default async function Page({ params }: PageProps) {
+  const { locale } = await params;
   return (
-    <RedirectToSignIn locale={(await params).locale} target={SIGNUP_URL} />
+    <RedirectToSignIn
+      locale={locale}
+      target={appUrl(APP_PATHS.signUp, locale)}
+    />
   );
 }

@@ -2,7 +2,6 @@ import { MetadataRoute } from "next";
 import { sectorSlugs } from "@/content/industries";
 import { AGENT_SLUGS } from "@/content/pages/agents";
 import { blogSlugs } from "@/data/blog-slugs";
-import { careerIds } from "@/data/career-ids";
 import { SITE } from "@/lib/site";
 
 /*
@@ -65,7 +64,6 @@ const staticPages = [
   "/research",
   "/research/photographs",
   "/blog",
-  "/careers",
   "/contact",
   "/industries",
   "/privacy",
@@ -108,7 +106,6 @@ const pagePriorities: Record<string, number> = {
   "/research": 0.7,
   "/research/photographs": 0.6,
   "/blog": 0.8,
-  "/careers": 0.7,
   "/contact": 0.7,
   "/privacy": 0.5,
   "/terms": 0.5,
@@ -150,7 +147,6 @@ const changeFrequencies: Record<
   "/research": "monthly",
   "/research/photographs": "monthly",
   "/blog": "weekly",
-  "/careers": "weekly",
   "/contact": "monthly",
   "/privacy": "yearly",
   "/terms": "yearly",
@@ -222,18 +218,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // Dynamic career pages
-  for (const locale of locales) {
-    for (const id of careerIds) {
-      const path = `/careers/${id}`;
-      sitemapEntries.push({
-        url: `${baseUrl}/${locale}${path}`,
-        changeFrequency: "monthly",
-        priority: 0.6,
-        alternates: makeAlternates(path),
-      });
-    }
-  }
+  // /careers is not listed (owner, 2026-12-04). It stays live and linked from the footer, and
+  // says there are no open positions; the job postings under /careers/<id> were removed on
+  // 2026-12-08.
 
   return sitemapEntries;
 }

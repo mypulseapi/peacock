@@ -408,72 +408,7 @@
       "description": "Chúng tôi là một đội nhỏ đo xem danh mục sản phẩm có hỗ trợ được quyết định của người mua hay không. Các vị trí đang tuyển và cách chúng tôi làm việc.",
       "ogTitle": "Việc làm tại Pulse: xây tương lai thương mại điện tử",
       "ogDescription": "Chúng tôi là một đội nhỏ đo xem danh mục sản phẩm có hỗ trợ được quyết định của người mua hay không. Các vị trí đang tuyển và cách chúng tôi làm việc."
-    },
-    "badge": "Đang tuyển dụng",
-    "title": "Xây dựng tương lai của",
-    "titleHighlight": "Thương mại điện tử",
-    "description": "Tham gia đội ngũ các kỹ sư, nhà thiết kế và chuyên gia kinh doanh đam mê, đang thay đổi cách các cửa hàng trực tuyến hiểu khách hàng.",
-    "benefits": {
-      "title": "Tại sao gia nhập Pulse?",
-      "description": "Chúng tôi đang xây dựng điều đặc biệt -công nghệ tôn trọng quyền riêng tư người dùng trong khi mang lại kết quả xuất sắc. Đây là những gì chúng tôi cung cấp:",
-      "remote": {
-        "title": "Ưu tiên làm việc từ xa",
-        "description": "Làm việc từ bất kỳ đâu tại Ấn Độ hoặc Việt Nam. Chúng tôi là đội ngũ phân tán khắp châu Á."
-      },
-      "health": {
-        "title": "Sức khỏe & Phúc lợi",
-        "description": "Bảo hiểm sức khỏe toàn diện cho bạn và gia đình."
-      },
-      "pto": {
-        "title": "Nghỉ phép linh hoạt",
-        "description": "Nghỉ ngơi khi cần. Chúng tôi tin tưởng bạn quản lý lịch trình của mình."
-      },
-      "learning": {
-        "title": "Ngân sách học tập",
-        "description": "Ngân sách hàng năm cho khóa học, hội thảo và phát triển chuyên môn."
-      },
-      "tech": {
-        "title": "Công nghệ mới nhất",
-        "description": "Thiết bị và công cụ hàng đầu để bạn làm việc tốt nhất."
-      },
-      "growth": {
-        "title": "Cơ hội phát triển",
-        "description": "Tham gia startup giai đoạn đầu với tiềm năng phát triển sự nghiệp lớn."
-      }
-    },
-    "culture": {
-      "title": "Văn hóa của chúng tôi",
-      "description": "Chúng tôi tin rằng công việc tốt nhất xảy ra khi những người tài năng có quyền tự chủ, mục tiêu rõ ràng và sự hỗ trợ cần thiết để thành công. Chúng tôi không về các cuộc họp bất tận hay quản lý vi mô.",
-      "async": "Giao tiếp ưu tiên async",
-      "focus": "Bảo vệ thời gian tập trung",
-      "results": "Kết quả hơn số giờ",
-      "transparent": "Quyết định minh bạch",
-      "stats": {
-        "teamMembers": "Thành viên",
-        "countries": "Quốc gia",
-        "stage": "Giai đoạn",
-        "founded": "Thành lập"
-      }
-    },
-    "positions": {
-      "title": "Vị trí đang tuyển",
-      "noMatch": "Không thấy vị trí phù hợp? Email cho chúng tôi tại",
-      "apply": "Ứng tuyển ngay"
-    },
-    "cta": {
-      "title": "Không thấy vị trí của bạn?",
-      "description": "Chúng tôi luôn quan tâm đến việc gặp gỡ những người xuất sắc. Gửi CV của bạn và cho chúng tôi biết bạn sẽ đóng góp gì cho Pulse.",
-      "button": "Liên hệ"
-    },
-    "heroAlt": "Một nhóm quanh bàn với laptop, cùng nhau xử lý một việc gì đó.",
-    "jobMetaLead": "{title} tại Pulse. {type}, {location}.",
-    "jobOgTitle": "{title} | Tuyển dụng tại Pulse",
-    "notFound": "Không tìm thấy vị trí",
-    "allPositions": "Tất cả vị trí",
-    "aboutRole": "Về vị trí này",
-    "whatYouDo": "Bạn sẽ làm gì",
-    "lookingFor": "Chúng tôi tìm kiếm điều gì",
-    "niceToHave": "Có thì càng tốt"
+    }
   },
   "blog": {
     "meta": {
@@ -1267,29 +1202,5 @@
       "title": "Vì sao là Pulse: phương pháp và giới hạn",
       "description": "Cách đo khoảng trống thông tin quyết định, cách nó khác với những công cụ xếp hạng theo mức tương tác, và chính xác chỗ nào phép đo thôi còn đáng tin."
     }
-  },
-  "jobForm": {
-    "applyHeading": "Ứng tuyển vị trí này",
-    "namePlaceholder": "Nguyễn Thị An",
-    "emailPlaceholder": "an@congty.com",
-    "phoneLabel": "Số điện thoại",
-    "phonePlaceholder": "+84 912 345 678",
-    "linkedinLabel": "Hồ sơ LinkedIn",
-    "linkedinPlaceholder": "https://linkedin.com/in/nguyenthian",
-    "uploadPrompt": "Nhấn để tải lên hoặc kéo thả tệp vào đây",
-    "uploadHint": "Tệp PDF hoặc Word (tối đa {mb}MB)",
-    "coverLetterLabel": "Thư ứng tuyển / Vì sao bạn quan tâm",
-    "coverLetterPlaceholder": "Hãy cho chúng tôi biết vì sao bạn hào hứng với vị trí này và điều gì khiến bạn phù hợp...",
-    "submitting": "Đang gửi...",
-    "submitApplication": "Gửi hồ sơ ứng tuyển",
-    "consentLead": "Khi gửi, bạn đồng ý với",
-    "privacyPolicy": "Chính sách bảo mật",
-    "consentTail": " của chúng tôi. Chúng tôi chỉ dùng thông tin của bạn cho hồ sơ ứng tuyển này.",
-    "errFixAbove": "Vui lòng sửa các lỗi ở trên",
-    "errResumeRequired": "CV là bắt buộc",
-    "errResumeUpload": "Vui lòng tải lên CV của bạn",
-    "errResumeType": "Vui lòng tải lên tệp PDF hoặc Word",
-    "errVerification": "Vui lòng hoàn tất phần xác minh bên dưới.",
-    "errSubmitFailed": "Gửi hồ sơ không thành công. Vui lòng thử lại."
   }
 }

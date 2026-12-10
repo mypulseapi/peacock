@@ -82,6 +82,21 @@ const placed = PRODUCTS.map((p, i) => ({
 
 const a = (...names: string[]) => [styles.a, ...names].join(" ");
 
+// Shapes that never move are one path each: fewer nodes for the browser to style every frame.
+/** The window's three dots, the address bar's dot and the logo's dot. */
+const DOTS =
+  "M11.5 14a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M19.5 14a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M27.5 14a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M50 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M19.8 37a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0";
+/** The skeleton lines: the address, the nav links, the collection's subtitle and the sort chip's value. */
+const SKELETON =
+  "M59.5 14H102.5 M39.5 37H58.5 M67.5 37H82.5 M91.5 37H114.5 M123.5 37H140.5 M17.5 69.5H48.5 M222.5 63.5H241.5";
+/** Search, then the cart with its wheels. */
+const SEARCH = "M227 36a4 4 0 1 0 -8 0a4 4 0 1 0 8 0 M226 39 L229 42";
+const CART =
+  "M238 32 H241 L243.2 40.5 H252 L254 34.5 H241.6 M243.5 43.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M249.5 43.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0";
+/** A card's three colour dots, one animated path. */
+const SWATCHES =
+  "M5.8 89a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0 M13.3 89a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0 M20.8 89a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0";
+
 export function Storefront({
   pauseLabel,
   playLabel,
@@ -151,9 +166,6 @@ export function Storefront({
             height="200"
             rx="12"
           />
-          {[14, 22, 30].map((cx) => (
-            <circle key={cx} className={styles.skel} cx={cx} cy="14" r="2.5" />
-          ))}
           <rect
             className={styles.addr}
             x="42"
@@ -162,15 +174,8 @@ export function Storefront({
             height="12"
             rx="6"
           />
-          <circle className={styles.skel} cx="52" cy="14" r="2" />
-          <rect
-            className={styles.skel}
-            x="58"
-            y="12.5"
-            width="46"
-            height="3"
-            rx="1.5"
-          />
+          <path className={styles.skel} d={DOTS} />
+          <path className={styles.skelLine} d={SKELETON} />
           <path className={styles.rule} d="M2 26 H274" />
         </g>
 
@@ -183,31 +188,8 @@ export function Storefront({
             height="12"
             rx="3.5"
           />
-          <circle className={styles.skel} cx="22" cy="37" r="2.2" />
-          {[
-            [38, 22],
-            [66, 18],
-            [90, 26],
-            [122, 20],
-          ].map(([x, width]) => (
-            <rect
-              key={x}
-              className={styles.skel}
-              x={x}
-              y="35.5"
-              width={width}
-              height="3"
-              rx="1.5"
-            />
-          ))}
-          <circle className={styles.icon} cx="223" cy="36" r="4" />
-          <path className={styles.icon} d="M226 39 L229 42" />
-          <path
-            className={styles.icon}
-            d="M238 32 H241 L243.2 40.5 H252 L254 34.5 H241.6"
-          />
-          <circle className={styles.icon} cx="244.5" cy="43.6" r="1" />
-          <circle className={styles.icon} cx="250.5" cy="43.6" r="1" />
+          <path className={styles.icon} d={SEARCH} />
+          <path className={styles.icon} d={CART} />
           <path className={styles.rule} d="M2 48 H274" />
         </g>
 
@@ -219,14 +201,6 @@ export function Storefront({
             width="56"
             height="6"
             rx="3"
-          />
-          <rect
-            className={styles.skel}
-            x="16"
-            y="68"
-            width="34"
-            height="3"
-            rx="1.5"
           />
           <rect
             className={styles.outline}
@@ -247,14 +221,6 @@ export function Storefront({
             width="46"
             height="13"
             rx="6.5"
-          />
-          <rect
-            className={styles.skel}
-            x="221"
-            y="62"
-            width="22"
-            height="3"
-            rx="1.5"
           />
           <path className={styles.icon} d="M248 61.5 L250.5 64 L253 61.5" />
         </g>
@@ -279,8 +245,9 @@ export function Storefront({
               style={p.offset}
             >
               <rect className={a(styles.card)} width="55" height="100" rx="7" />
+              {/* An image tile changes colour only on a product the analysis keeps. */}
               <rect
-                className={a(styles.img)}
+                className={p.selected ? a(styles.img) : styles.img}
                 x="4"
                 y="4"
                 width="47"
@@ -306,15 +273,7 @@ export function Storefront({
                 height="3.5"
                 rx="1.75"
               />
-              {[8, 15.5, 23].map((cx) => (
-                <circle
-                  key={cx}
-                  className={a(styles.meta, styles.dots)}
-                  cx={cx}
-                  cy="89"
-                  r="2.2"
-                />
-              ))}
+              <path className={a(styles.meta, styles.dots)} d={SWATCHES} />
             </g>
           ))}
         </g>
@@ -342,13 +301,13 @@ export function Storefront({
           {placed
             .filter((p) => p.selected)
             .map((p) => (
+              // The place is the attribute, the reveal a CSS transform on the group inside: one would replace the other.
               <g
                 key={p.name}
-                className={a(styles.badge)}
                 transform={`translate(${p.x + 50} ${ROW.y + 6})`}
                 style={p.offset}
               >
-                <g className={a(styles.badgeIn)}>
+                <g className={a(styles.badge)}>
                   <circle className={styles.badgeRing} r="5.5" />
                   <path
                     className={styles.tag}

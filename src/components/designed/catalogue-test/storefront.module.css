@@ -68,6 +68,12 @@
 .skel {
   fill: var(--cs-skel);
 }
+.skelLine {
+  fill: none;
+  stroke: var(--cs-skel);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
 .skelStrong {
   fill: var(--cs-skel-strong);
 }
@@ -131,8 +137,7 @@
 .dots {
   --d: calc(var(--off, 0s) + 0.27s);
 }
-.badge,
-.badgeIn {
+.badge {
   --d: calc(var(--off, 0s) + 0.1s);
 }
 
@@ -155,6 +160,9 @@
 .img {
   fill: var(--h-fill-from);
   stroke: var(--h-stroke-from);
+}
+.card,
+.selected .img {
   animation-name: product-highlight;
 }
 .card {
@@ -195,9 +203,6 @@
 }
 .badge {
   opacity: 0;
-  animation-name: insight-reveal-fade;
-}
-.badgeIn {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(0.85);
@@ -297,33 +302,27 @@
     fill: var(--m-from);
   }
 }
-@keyframes insight-reveal-fade {
+@keyframes insight-reveal {
   0%,
   58.33% {
     opacity: 0;
+    transform: scale(0.85);
     animation-timing-function: var(--cs-ease);
   }
-  62.5%,
+  62.5% {
+    opacity: 1;
+    transform: scale(1);
+  }
   83.33% {
     opacity: 1;
     animation-timing-function: ease-in;
   }
-  88.33%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes insight-reveal {
-  0%,
-  58.33% {
-    transform: scale(0.85);
-    animation-timing-function: var(--cs-ease);
-  }
-  62.5%,
   88.33% {
+    opacity: 0;
     transform: scale(1);
   }
   100% {
+    opacity: 0;
     transform: scale(0.85);
   }
 }

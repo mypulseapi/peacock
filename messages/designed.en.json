@@ -2336,6 +2336,8 @@
     },
     "page": {
       "title": "Audit your catalogue",
+      "storefrontPause": "Pause animation",
+      "storefrontPlay": "Play animation",
       "statProducts": "products checked",
       "statGaps": "gaps found",
       "urlLabel": "Your store's address",

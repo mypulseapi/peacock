@@ -1,0 +1,396 @@
+/*
+ * Vendored from rainbow's penguin, `apps/web/penguin/src/components/catalogue-test/storefront.module.css` (REQ-STORE-URL-AUDIT,
+ * 10 Dec 2026): the same illustration on the homepage's Test My Catalogue and on the portal's. A copy, not a fork: the only
+ * difference is the token names in `.root`, peacock's `--color-*`. Change both together.
+ *
+ * The storefront's look and its one six-second timeline. A CSS module, so every class and keyframe here is local to the
+ * component. Every animated element carries `.a`: the same duration, linear at the animation level, easing per keyframe, and
+ * its own delay in `--d`.
+ */
+.root {
+  --cs-duration: 6s;
+  /* The frame shown still when motion is reduced: the insights, with the catalogue outlined and two products tagged. */
+  --cs-still: 4.3s;
+  --cs-blue: var(--color-primary);
+  --cs-surface: var(--color-card);
+  --cs-ink: var(--color-ink);
+  --cs-neutral: var(--color-line-control);
+  --cs-img: var(--color-surface-1);
+  --cs-muted: var(--color-muted);
+  --cs-focus: var(--color-focus);
+  --cs-stroke: color-mix(in srgb, var(--cs-neutral) 55%, var(--cs-surface));
+  --cs-skel: color-mix(in srgb, var(--cs-neutral) 26%, var(--cs-surface));
+  --cs-skel-strong: color-mix(
+    in srgb,
+    var(--cs-neutral) 40%,
+    var(--cs-surface)
+  );
+  --cs-sil: color-mix(in srgb, var(--cs-neutral) 85%, var(--cs-surface));
+  --cs-blue-stroke: color-mix(in srgb, var(--cs-blue) 58%, var(--cs-stroke));
+  --cs-blue-skel: color-mix(in srgb, var(--cs-blue) 50%, var(--cs-skel));
+  --cs-blue-tint: color-mix(in srgb, var(--cs-blue) 6%, var(--cs-surface));
+  --cs-blue-img: color-mix(in srgb, var(--cs-blue) 11%, var(--cs-img));
+  --cs-ease: cubic-bezier(0.33, 1, 0.68, 1);
+  --cs-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  width: min(280px, 100%);
+  aspect-ratio: 280 / 210;
+  flex: none;
+}
+
+@media (max-width: 767px) {
+  .root {
+    width: min(232px, 100%);
+  }
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The still storefront. */
+.shadow {
+  fill: color-mix(in srgb, var(--cs-ink) 7%, transparent);
+}
+.window {
+  fill: var(--cs-surface);
+  stroke: var(--cs-stroke);
+  stroke-width: 1.25;
+}
+.rule {
+  fill: none;
+  stroke: var(--cs-skel);
+  stroke-width: 1.25;
+}
+.skel {
+  fill: var(--cs-skel);
+}
+.skelLine {
+  fill: none;
+  stroke: var(--cs-skel);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.skelStrong {
+  fill: var(--cs-skel-strong);
+}
+.addr {
+  fill: var(--cs-img);
+}
+.outline {
+  fill: none;
+  stroke: var(--cs-stroke);
+  stroke-width: 1.25;
+}
+.icon {
+  fill: none;
+  stroke: var(--cs-sil);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sil * {
+  fill: var(--cs-surface);
+  stroke: var(--cs-sil);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sil .open {
+  fill: none;
+}
+.stop {
+  stop-color: var(--cs-blue);
+}
+.beamLine {
+  fill: var(--cs-blue);
+}
+.badgeRing {
+  fill: var(--cs-surface);
+  stroke: var(--cs-blue);
+  stroke-width: 1.25;
+}
+.tag {
+  fill: none;
+  stroke: var(--cs-blue);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.tagDot {
+  fill: var(--cs-blue);
+}
+
+/* The timeline. `--off` is a card's place in the row; each part adds its own step to it. */
+.a {
+  --d: var(--off, 0s);
+  animation-duration: var(--cs-duration);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-delay: var(--d);
+}
+.line2 {
+  --d: calc(var(--off, 0s) + 0.11s);
+}
+.dots {
+  --d: calc(var(--off, 0s) + 0.27s);
+}
+.badge {
+  --d: calc(var(--off, 0s) + 0.1s);
+}
+
+.boundary {
+  fill: var(--cs-blue);
+  fill-opacity: 0.04;
+  stroke: var(--cs-blue);
+  stroke-opacity: 0.7;
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  opacity: 0;
+  animation-name: catalogue-detection;
+}
+.beam {
+  opacity: 0;
+  transform: translateY(82px);
+  animation-name: catalogue-scan;
+}
+.card,
+.img {
+  fill: var(--h-fill-from);
+  stroke: var(--h-stroke-from);
+}
+.card,
+.selected .img {
+  animation-name: product-highlight;
+}
+.card {
+  --h-fill-from: var(--cs-surface);
+  --h-fill-peak: var(--cs-surface);
+  --h-fill-hold: var(--cs-surface);
+  --h-stroke-from: var(--cs-stroke);
+  --h-stroke-peak: var(--cs-blue-stroke);
+  --h-stroke-hold: var(--cs-stroke);
+  stroke-width: 1.25;
+}
+.img {
+  --h-fill-from: var(--cs-img);
+  --h-fill-peak: var(--cs-img);
+  --h-fill-hold: var(--cs-img);
+  --h-stroke-from: transparent;
+  --h-stroke-peak: transparent;
+  --h-stroke-hold: transparent;
+  stroke-width: 0;
+}
+.meta {
+  --m-from: var(--cs-skel);
+  --m-peak: var(--cs-blue-skel);
+  --m-hold: var(--cs-skel);
+  fill: var(--m-from);
+  animation-name: metadata-highlight;
+}
+/* The products the analysis keeps: they hold the highlight through the insights. */
+.selected .card {
+  --h-fill-hold: var(--cs-blue-tint);
+  --h-stroke-hold: var(--cs-blue-stroke);
+}
+.selected .img {
+  --h-fill-hold: var(--cs-blue-img);
+}
+.selected .meta {
+  --m-hold: var(--cs-blue-skel);
+}
+.badge {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.85);
+  animation-name: insight-reveal;
+}
+
+/* 01 storefront (0-1 s), 02 detection (1-2 s), 03 scan (2-3.5 s), 04 insights (3.5-5 s), 05 reset (5-6 s). */
+@keyframes catalogue-detection {
+  0%,
+  16.67% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+    animation-timing-function: var(--cs-ease);
+  }
+  25% {
+    opacity: 1;
+  }
+  33.33% {
+    stroke-dashoffset: -14;
+  }
+  90% {
+    opacity: 1;
+    stroke-dashoffset: -14;
+    animation-timing-function: var(--cs-ease-in-out);
+  }
+  98.33%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes catalogue-scan {
+  0%,
+  33.33% {
+    opacity: 0;
+    transform: translateY(82px);
+    animation-timing-function: var(--cs-ease);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(89.2px);
+  }
+  58.33% {
+    opacity: 1;
+    transform: translateY(190px);
+    animation-timing-function: ease-out;
+  }
+  63.33%,
+  100% {
+    opacity: 0;
+    transform: translateY(190px);
+  }
+}
+@keyframes product-highlight {
+  0%,
+  35.8% {
+    fill: var(--h-fill-from);
+    stroke: var(--h-stroke-from);
+    animation-timing-function: var(--cs-ease);
+  }
+  50%,
+  58.33% {
+    fill: var(--h-fill-peak);
+    stroke: var(--h-stroke-peak);
+    animation-timing-function: var(--cs-ease);
+  }
+  63.33%,
+  83.33% {
+    fill: var(--h-fill-hold);
+    stroke: var(--h-stroke-hold);
+    animation-timing-function: var(--cs-ease-in-out);
+  }
+  93.33%,
+  100% {
+    fill: var(--h-fill-from);
+    stroke: var(--h-stroke-from);
+  }
+}
+@keyframes metadata-highlight {
+  0%,
+  48.5% {
+    fill: var(--m-from);
+    animation-timing-function: var(--cs-ease);
+  }
+  52%,
+  58.33% {
+    fill: var(--m-peak);
+    animation-timing-function: var(--cs-ease);
+  }
+  63.33%,
+  83.33% {
+    fill: var(--m-hold);
+    animation-timing-function: var(--cs-ease-in-out);
+  }
+  90%,
+  100% {
+    fill: var(--m-from);
+  }
+}
+@keyframes insight-reveal {
+  0%,
+  58.33% {
+    opacity: 0;
+    transform: scale(0.85);
+    animation-timing-function: var(--cs-ease);
+  }
+  62.5% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  83.33% {
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  88.33% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* Paused by the visitor, off screen, or in a hidden tab. */
+.root[data-paused] .a,
+.root[data-offscreen] .a,
+.root[data-hidden] .a {
+  animation-play-state: paused;
+}
+
+/* The pause button: a 44px target around a 28px face, shown on hover and focus, always on touch. */
+.toggle {
+  position: absolute;
+  right: -14px;
+  bottom: -14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cs-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 200ms var(--cs-ease);
+}
+.toggleFace {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cs-neutral);
+  border-radius: 50%;
+  background: var(--cs-surface);
+  transition:
+    background-color 200ms var(--cs-ease),
+    color 200ms var(--cs-ease);
+}
+.root:hover .toggle,
+.toggle:focus-visible {
+  opacity: 1;
+}
+.toggle:hover .toggleFace {
+  background: var(--cs-img);
+  color: var(--cs-ink);
+}
+.toggle:focus-visible {
+  outline: none;
+}
+.toggle:focus-visible .toggleFace {
+  outline: 2px solid var(--cs-focus);
+  outline-offset: 2px;
+}
+@media (hover: none) {
+  .toggle {
+    opacity: 0.85;
+  }
+}
+
+/* Reduced motion: the insights frame, still, and no button to pause what does not move. */
+@media (prefers-reduced-motion: reduce) {
+  .a {
+    animation-play-state: paused;
+    animation-delay: calc(var(--d) - var(--cs-still));
+  }
+  .toggle {
+    display: none;
+  }
+}

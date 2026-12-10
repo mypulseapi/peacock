@@ -2234,6 +2234,8 @@
     },
     "page": {
       "title": "Kiểm tra danh mục của bạn",
+      "storefrontPause": "Tạm dừng hoạt ảnh",
+      "storefrontPlay": "Phát hoạt ảnh",
       "statProducts": "sản phẩm đã đọc",
       "statGaps": "thông tin còn thiếu được phát hiện",
       "urlLabel": "Địa chỉ website của bạn",

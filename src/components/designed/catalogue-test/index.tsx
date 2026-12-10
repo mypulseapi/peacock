@@ -13,6 +13,7 @@ import { ArrowRight } from "lucide-react";
 import { CatalogueTest } from "./catalogue-test";
 import { HomeLinks } from "./home-links";
 import { StatsCounter } from "./stats-counter";
+import { Storefront } from "./storefront";
 
 export function CatalogueTestPage() {
   const t = designedText("catalogueTest.page");
@@ -20,11 +21,13 @@ export function CatalogueTestPage() {
     Object.keys(en.catalogueTest.page).map((k) => [k, t(k)]),
   );
   const header = (
-    <div key="header" className="mx-auto w-full max-w-3xl text-center">
-      {/* A chat home's greeting (owner, 26 Nov 2026): body face, regular weight, no icon, no marked word. */}
-      <h1 className="text-[1.75rem] leading-tight font-normal tracking-tight text-balance text-ink sm:text-[2rem]">
-        {t("title")}
-      </h1>
+    <div key="header" className="mx-auto flex w-full max-w-3xl justify-center">
+      {/* The storefront Pulse reads stands in for the greeting, which stays for screen readers (owner, 10 Dec 2026). */}
+      <h1 className="sr-only">{t("title")}</h1>
+      <Storefront
+        pauseLabel={t("storefrontPause")}
+        playLabel={t("storefrontPlay")}
+      />
     </div>
   );
   const ask = (

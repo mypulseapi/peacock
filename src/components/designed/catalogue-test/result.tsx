@@ -130,6 +130,9 @@ const PRODUCTS: {
 const PULSE_PRODUCTS = 10;
 /** The plan the result recommends: a light wash of the Signal gradient and the solid button. */
 const HIGHLIGHT = "api";
+/** The products and their prices under the result, hidden for now (owner, 10 Dec 2026: "tạm thời comment lại phần pricing
+ *  dưới bài test result"); `true` shows them again. */
+const SHOW_PRODUCTS: boolean = false;
 
 /** Findings shown before sign-in, the open one included (owner's sketch, 3 Dec 2026). */
 const SHOWN = 3;
@@ -744,121 +747,123 @@ export function Result({
         </ul>
       </section>
 
-      <section aria-labelledby="products-title">
-        <h3 id="products-title" className={h3}>
-          {t("productsTitle")}
-        </h3>
-        <p className="mt-1 max-w-[64ch] text-[15px] text-pretty text-muted">
-          {t("productsLede")}
-        </p>
-        {/* One row per product, the found number first (the designer's version G, owner, 5-6 Nov
+      {SHOW_PRODUCTS && (
+        <section aria-labelledby="products-title">
+          <h3 id="products-title" className={h3}>
+            {t("productsTitle")}
+          </h3>
+          <p className="mt-1 max-w-[64ch] text-[15px] text-pretty text-muted">
+            {t("productsLede")}
+          </p>
+          {/* One row per product, the found number first (the designer's version G, owner, 5-6 Nov
             2026): what it found and the product, its benefits in two columns, its price and button.
             Rows share the tallest one's height; the recommended plan carries the gradient wash. */}
-        <ul className="mt-5 grid auto-rows-fr gap-4.5 max-lg:auto-rows-auto">
-          {PRODUCTS.map((p) => {
-            const f = fixesOf(p.fixes);
-            const hi = p.key === HIGHLIGHT;
-            const benefits = t(`benefits_${p.key}`).split("|");
-            return (
-              <li
-                key={p.key}
-                className={`grid grid-cols-[minmax(0,4.4fr)_minmax(0,6.9fr)_minmax(0,3.8fr)] overflow-hidden rounded-[18px] max-lg:grid-cols-2 max-md:grid-cols-1 ${
-                  hi
-                    ? "border border-transparent bg-origin-border bg-[linear-gradient(112deg_in_oklch,color-mix(in_oklab,var(--brand-red)_16%,var(--color-card)),color-mix(in_oklab,var(--brand-blue)_16%,var(--color-card)))] theme-dark:bg-[linear-gradient(112deg_in_oklch,color-mix(in_oklab,var(--brand-red)_14%,var(--color-card)),color-mix(in_oklab,var(--brand-blue)_14%,var(--color-card)))]"
-                    : "border border-line bg-card"
-                }`}
-              >
-                <div className="flex min-w-0 flex-col gap-3.5 p-9 max-md:px-5.5 max-md:pt-6 max-md:pb-3">
-                  {f && f.fixes !== null ? (
-                    <p className="flex items-center gap-3">
-                      <b
-                        className={`${bigNumber} text-[34px] leading-none text-signal-text`}
+          <ul className="mt-5 grid auto-rows-fr gap-4.5 max-lg:auto-rows-auto">
+            {PRODUCTS.map((p) => {
+              const f = fixesOf(p.fixes);
+              const hi = p.key === HIGHLIGHT;
+              const benefits = t(`benefits_${p.key}`).split("|");
+              return (
+                <li
+                  key={p.key}
+                  className={`grid grid-cols-[minmax(0,4.4fr)_minmax(0,6.9fr)_minmax(0,3.8fr)] overflow-hidden rounded-[18px] max-lg:grid-cols-2 max-md:grid-cols-1 ${
+                    hi
+                      ? "border border-transparent bg-origin-border bg-[linear-gradient(112deg_in_oklch,color-mix(in_oklab,var(--brand-red)_16%,var(--color-card)),color-mix(in_oklab,var(--brand-blue)_16%,var(--color-card)))] theme-dark:bg-[linear-gradient(112deg_in_oklch,color-mix(in_oklab,var(--brand-red)_14%,var(--color-card)),color-mix(in_oklab,var(--brand-blue)_14%,var(--color-card)))]"
+                      : "border border-line bg-card"
+                  }`}
+                >
+                  <div className="flex min-w-0 flex-col gap-3.5 p-9 max-md:px-5.5 max-md:pt-6 max-md:pb-3">
+                    {f && f.fixes !== null ? (
+                      <p className="flex items-center gap-3">
+                        <b
+                          className={`${bigNumber} text-[34px] leading-none text-signal-text`}
+                        >
+                          {num(f.fixes)}
+                        </b>
+                        <span className="min-w-0 text-sm leading-snug text-pretty text-muted">
+                          {t(`unit_${slug(p.fixes)}`)}
+                        </span>
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted">{t("notChecked")}</p>
+                    )}
+                    <p className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                      <a
+                        href={href(p.href)}
+                        className="text-lg leading-tight font-semibold tracking-[-0.011em] text-ink underline-offset-4 hover:underline"
                       >
-                        {num(f.fixes)}
-                      </b>
-                      <span className="min-w-0 text-sm leading-snug text-pretty text-muted">
-                        {t(`unit_${slug(p.fixes)}`)}
+                        {p.name}
+                      </a>
+                      <span className="inline-flex h-6 items-center rounded-full border border-line-control px-2.5 text-xs font-medium whitespace-nowrap text-[light-dark(#3d4660,#d0d4df)]">
+                        {t(`planTag_${p.plan}`)}
                       </span>
                     </p>
-                  ) : (
-                    <p className="text-sm text-muted">{t("notChecked")}</p>
-                  )}
-                  <p className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                    <p className="max-w-[40ch] text-sm leading-[1.45] text-pretty text-muted">
+                      {t(`prod_${p.key}`)}
+                    </p>
+                  </div>
+                  <div
+                    className={`flex min-w-0 items-center justify-center border-l px-6 py-9 max-md:justify-start max-md:border-l-0 max-md:px-5.5 max-md:pt-2 max-md:pb-6 ${hi ? "border-[color-mix(in_oklab,var(--color-primary)_15%,transparent)]" : "border-line"}`}
+                  >
+                    {/* Fixed column widths, so the lists line up row to row, fill down then across. */}
+                    <ul
+                      className="grid grid-flow-col grid-cols-[repeat(2,minmax(0,13.25rem))] gap-x-5 gap-y-3.5 max-lg:grid-flow-row max-lg:grid-cols-1"
+                      style={{
+                        gridTemplateRows: `repeat(${Math.ceil(benefits.length / 2)}, auto)`,
+                      }}
+                    >
+                      {benefits.map((b) => (
+                        <li key={b} className="flex gap-2.5 text-sm text-ink">
+                          <Check
+                            aria-hidden
+                            className="mt-0.5 size-4 shrink-0"
+                            strokeWidth={2.25}
+                          />
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div
+                    className={`flex min-w-0 flex-col items-center justify-center gap-4 border-l px-5 py-9 text-center max-lg:col-span-2 max-lg:flex-row max-lg:justify-between max-lg:border-t max-lg:border-l-0 max-lg:py-4.5 max-lg:text-left max-md:col-span-1 max-md:px-5.5 ${hi ? "border-[color-mix(in_oklab,var(--color-primary)_15%,transparent)]" : "border-line"}`}
+                  >
+                    <p className="flex items-baseline gap-1.5">
+                      <span
+                        className={`${bigNumber} text-[28px] leading-none text-ink`}
+                      >
+                        {p.usd ? `$${num(p.usd)}` : t("priceFree")}
+                      </span>
+                      {p.usd > 0 && (
+                        <small className="text-sm text-muted">
+                          {t("perMonth")}
+                        </small>
+                      )}
+                    </p>
                     <a
-                      href={href(p.href)}
-                      className="text-lg leading-tight font-semibold tracking-[-0.011em] text-ink underline-offset-4 hover:underline"
+                      href={signup(p.plan)}
+                      className={`btn-sm ${hi ? "btn-primary" : "btn-secondary"}`}
                     >
-                      {p.name}
+                      {p.plan === "free"
+                        ? t("startFree")
+                        : t("choosePlan", { p: t(`planName_${p.plan}`) })}
                     </a>
-                    <span className="inline-flex h-6 items-center rounded-full border border-line-control px-2.5 text-xs font-medium whitespace-nowrap text-[light-dark(#3d4660,#d0d4df)]">
-                      {t(`planTag_${p.plan}`)}
-                    </span>
-                  </p>
-                  <p className="max-w-[40ch] text-sm leading-[1.45] text-pretty text-muted">
-                    {t(`prod_${p.key}`)}
-                  </p>
-                </div>
-                <div
-                  className={`flex min-w-0 items-center justify-center border-l px-6 py-9 max-md:justify-start max-md:border-l-0 max-md:px-5.5 max-md:pt-2 max-md:pb-6 ${hi ? "border-[color-mix(in_oklab,var(--color-primary)_15%,transparent)]" : "border-line"}`}
-                >
-                  {/* Fixed column widths, so the lists line up row to row, fill down then across. */}
-                  <ul
-                    className="grid grid-flow-col grid-cols-[repeat(2,minmax(0,13.25rem))] gap-x-5 gap-y-3.5 max-lg:grid-flow-row max-lg:grid-cols-1"
-                    style={{
-                      gridTemplateRows: `repeat(${Math.ceil(benefits.length / 2)}, auto)`,
-                    }}
-                  >
-                    {benefits.map((b) => (
-                      <li key={b} className="flex gap-2.5 text-sm text-ink">
-                        <Check
-                          aria-hidden
-                          className="mt-0.5 size-4 shrink-0"
-                          strokeWidth={2.25}
-                        />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div
-                  className={`flex min-w-0 flex-col items-center justify-center gap-4 border-l px-5 py-9 text-center max-lg:col-span-2 max-lg:flex-row max-lg:justify-between max-lg:border-t max-lg:border-l-0 max-lg:py-4.5 max-lg:text-left max-md:col-span-1 max-md:px-5.5 ${hi ? "border-[color-mix(in_oklab,var(--color-primary)_15%,transparent)]" : "border-line"}`}
-                >
-                  <p className="flex items-baseline gap-1.5">
-                    <span
-                      className={`${bigNumber} text-[28px] leading-none text-ink`}
-                    >
-                      {p.usd ? `$${num(p.usd)}` : t("priceFree")}
-                    </span>
-                    {p.usd > 0 && (
-                      <small className="text-sm text-muted">
-                        {t("perMonth")}
-                      </small>
-                    )}
-                  </p>
-                  <a
-                    href={signup(p.plan)}
-                    className={`btn-sm ${hi ? "btn-primary" : "btn-secondary"}`}
-                  >
-                    {p.plan === "free"
-                      ? t("startFree")
-                      : t("choosePlan", { p: t(`planName_${p.plan}`) })}
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-4 text-[13px] text-muted">{t("pricePerPlan")}</p>
-        <p className="mt-1.5 text-sm text-muted">
-          {t("moreProducts", { n: num(PULSE_PRODUCTS - PRODUCTS.length) })}{" "}
-          <a
-            href={href("/en/pricing")}
-            className="font-medium text-primary underline underline-offset-4"
-          >
-            {t("seePricing")}
-          </a>
-        </p>
-      </section>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-4 text-[13px] text-muted">{t("pricePerPlan")}</p>
+          <p className="mt-1.5 text-sm text-muted">
+            {t("moreProducts", { n: num(PULSE_PRODUCTS - PRODUCTS.length) })}{" "}
+            <a
+              href={href("/en/pricing")}
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              {t("seePricing")}
+            </a>
+          </p>
+        </section>
+      )}
     </div>
   );
 }
